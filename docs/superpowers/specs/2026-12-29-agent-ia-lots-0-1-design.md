@@ -11,8 +11,10 @@ classement et les dossiers de visa ; ce document couvre seulement :
 - **Lot 0** : sécuriser les échanges avec le serveur et les mises à jour.
 - **Lot 1** : moteur d'agent, conversation, suivi des tâches, lecture des dossiers candidats.
 
-Lots suivants, chacun avec sa conception : 2. PDF et signature ; 3. Google Drive ; 4. visa,
-traduction, courriels, rapports ; 5. installation Windows et macOS.
+La tâche prioritaire du client est le parcours « modèle PDF, données du candidat, signature,
+Drive ». C'est le lot 2 (`2026-12-29-agent-ia-lot-2-documents-design.md`) ; le lot 1 en est le
+socle. Ensuite : 3. traduction, contrôle des dossiers de visa, courriels et rapports ;
+4. installation Windows et macOS.
 
 ### Hors de ces deux lots
 PDF, dépôt de signature, Google Drive, envoi d'e-mails par l'agent, installateur.
@@ -26,7 +28,7 @@ PDF, dépôt de signature, Google Drive, envoi d'e-mails par l'agent, installate
 
 | Décision | Origine |
 |---|---|
-| Strato reste la référence ; Drive recevra une copie des documents finaux (lot 3) | Client |
+| Strato reste la référence ; Drive recevra une copie des documents finaux (lot 2) | Client |
 | Ollama seul moteur IA, sur l'ordinateur | Client |
 | L'agent est indépendant de l'interface | Client |
 | Garder PHP, dans `app/agent/` | Proposition présentée |
@@ -141,7 +143,7 @@ Règles :
 | `consulter_historique` : envois, réponses, statut, phases | lecture | `lireEnvois`, `lireReponses`, `lirePhases` |
 | `rediger_lettre` | **à valider** | `ajouterFileRedaction` |
 
-La signature sera un outil du lot 2 : aucune signature n'est stockée aujourd'hui.
+Les outils de documents, de signature et de Drive arrivent au lot 2.
 
 Deux scénarios fixes : **contrôle d'un dossier** et **contrôle de tous les candidats actifs**.
 
