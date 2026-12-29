@@ -1,0 +1,58 @@
+Candidatures IA — version PHP (locale)
+==========================================
+
+C'est la même application, réécrite en PHP pour tourner avec Apache (XAMPP), au lieu de Node.js.
+Elle fonctionne EN LOCAL, sur ce PC, exactement comme la version actuelle — rien n'est envoyé sur
+un serveur extérieur (sauf si vous connectez Google Drive, comme avant).
+
+1. DÉMARRER L'APPLICATION
+   - Démarrez Apache depuis le panneau de contrôle XAMPP (si ce n'est pas déjà fait).
+   - Ouvrez dans le navigateur : http://localhost/prospect-ia-php/public/
+   - Première ouverture : créez le compte administrateur (comme avant).
+
+2. TÂCHE DE FOND (IMPORTANT)
+   Contrairement à la version Node (qui tournait en continu), cette version PHP a besoin d'un petit
+   coup de pouce régulier pour : faire avancer une phase, vérifier les réponses des cliniques, et
+   synchroniser Google Drive. Sans lui, ces 3 choses ne se feraient qu'au moment où vous ouvrez une page.
+
+   OPTION A — la plus simple (recommandée) :
+   Double-cliquez sur Demarrer-tache-de-fond.bat (à la racine de ce dossier) et laissez la fenêtre
+   ouverte, comme vous le faisiez avec Demarrer.bat pour l'ancienne version. Elle relance toute seule
+   le travail de fond toutes les minutes. Si vous la fermez (ou éteignez le PC), ce travail s'arrête
+   — il suffit de redémarrer le .bat pour reprendre.
+
+   OPTION B — pour que ça tourne même sans laisser de fenêtre ouverte :
+   Mettez en place UNE SEULE FOIS une tâche planifiée Windows :
+   1. Ouvrez le Planificateur de tâches Windows (recherchez "Planificateur de tâches" dans le menu Démarrer).
+   2. "Créer une tâche de base" :
+      - Nom : "Candidatures IA - tâche de fond"
+      - Déclencheur : "Quotidien", répété toutes les 1 minute, pendant toute la journée.
+        (Dans les propriétés avancées du déclencheur : "Répéter la tâche tous les" → 1 minute → "pendant" → 1 jour)
+      - Action : "Démarrer un programme"
+        Programme : C:\xampp\php\php.exe
+        Arguments : C:\xampp\htdocs\prospect-ia-php\cli\tick.php
+      - Terminez, puis cochez "Exécuter que l'utilisateur soit connecté ou non" si proposé.
+   3. Vérifiez : clic droit sur la tâche > "Exécuter". Elle doit se terminer sans erreur (regardez
+      dans l'historique si besoin).
+   Avec cette option, n'utilisez PAS en même temps Demarrer-tache-de-fond.bat (les deux feraient le
+   même travail en double, sans casser quoi que ce soit, mais c'est inutile).
+
+3. DIFFÉRENCES AVEC LA VERSION NODE (à connaître)
+   - Le bouton "Quitter" ne ferme plus de serveur (Apache reste toujours disponible) : il lance juste
+     une dernière synchronisation Drive si elle est activée. Vous pouvez simplement fermer l'onglet.
+   - L'avancement d'une phase ou d'un envoi peut mettre jusqu'à 1 minute à se refléter dans l'affichage,
+     au lieu d'être instantané (à cause de la tâche planifiée ci-dessus).
+   - La synchronisation Google Drive "au moment où un fichier change" devient "une fois par minute"
+     (toujours via la tâche planifiée) : pas de différence pratique pour une utilisation normale.
+
+4. DONNÉES
+   Les données (candidats, cliniques, phases, réponses, réglages) sont dans le dossier data/ de CETTE
+   installation PHP — différent de celui de la version Node. Au moment de basculer définitivement sur
+   cette version, copiez vos fichiers de données actuels dans prospect-ia-php/data/ et vos dossiers
+   candidats dans prospect-ia-php/candidats/ (sauf data/utilisateurs.json : recréez les comptes, les mots
+   de passe ne sont pas compatibles entre les deux versions).
+
+5. BIBLIOTHÈQUES UTILISÉES (installées via Composer)
+   mikecao/flight (routage), smalot/pdfparser + phpoffice/phpword (lecture CV/BAC),
+   tecnickcom/tcpdf (génération des lettres PDF), phpmailer/phpmailer (envoi SMTP),
+   phpoffice/phpspreadsheet (Excel), extension native PHP "imap" (lecture des réponses).

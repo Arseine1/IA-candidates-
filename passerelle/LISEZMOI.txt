@@ -1,0 +1,29 @@
+PASSERELLE VERS LA BASE DE DONNÉES  (à faire une seule fois)
+==============================================================
+
+Pourquoi ? La base MySQL de l'hébergeur n'accepte que les connexions venant de l'hébergement lui-même.
+Ce petit script PHP, déposé sur l'hébergement web, fait le lien : le logiciel lui envoie les données
+par Internet (HTTPS), et lui seul parle à la base.
+
+1. Déposez ces 3 fichiers (FTP ou gestionnaire de fichiers de l'hébergeur) dans un dossier de votre site,
+   par exemple « passerelle » :
+      api.php
+      config.php      (contient l'accès à la base et le jeton secret : ne le partagez avec personne)
+      .htaccess       (empêche de télécharger config.php)
+   Le site doit être accessible en HTTPS.
+
+2. Ouvrez dans le navigateur  https://votre-site.fr/passerelle/api.php
+   Vous devez voir : {"erreur":"Méthode non autorisée."}   -> la passerelle fonctionne.
+
+3. Dans le logiciel : Réglages > Base de données
+      Adresse de la passerelle : https://votre-site.fr/passerelle/api.php
+      Jeton secret : il est déjà pris dans le fichier .env du logiciel ; sinon recopiez la valeur
+      de JETON de config.php.
+   Cliquez sur « Tester la connexion », puis « Copier maintenant ».
+
+Ce qui est copié dans la base : cliniques, phases, envois, réponses, candidats (infos), lettres rédigées.
+Ce qui ne l'est jamais : comptes, mots de passe, réglages. Les documents restent sur Google Drive.
+
+Les tables « donnees_app » et « donnees_app_historique » sont créées automatiquement.
+L'historique garde les 30 dernières versions de chaque élément.
+Après la mise en place, changez le mot de passe de la base et mettez à jour config.php.

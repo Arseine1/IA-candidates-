@@ -1,0 +1,63 @@
+API CRUD « Candidate TGS » (avec Flight)
+==========================================
+
+1. OÙ DÉPOSER CES FICHIERS
+   Vous avez déjà en ligne, directement à la racine de cet espace (le même dossier où
+   vous voyez commands/, core/, database/, net/, template/, util/, autoload.php, Engine.php, Flight.php) :
+
+   Ajoutez, AU MÊME NIVEAU que Flight.php (par FileZilla), les 4 fichiers ci-contre :
+     index.php
+     config.php     <- contient le mot de passe de la base et le jeton secret : ne JAMAIS le partager
+     .htaccess      <- empêche de télécharger config.php, et fait fonctionner les adresses
+     LISEZMOI.txt   (ce fichier, facultatif à mettre en ligne)
+
+   Résultat attendu sur le serveur, à la racine :
+     commands/  core/  database/  net/  template/  util/
+     autoload.php  Engine.php  Flight.php
+     index.php  config.php  .htaccess
+
+2. VÉRIFIER QUE ÇA MARCHE
+   Ouvrez dans un navigateur l'adresse de ce dossier (demandez l'adresse exacte à votre patron
+   si vous ne la connaissez pas encore : c'est l'adresse web qui correspond à cet espace FTP).
+   -> Vous devez voir : {"erreur":"Jeton refusé."}
+   Ça veut dire que l'API répond (le navigateur n'envoie pas le jeton, c'est normal).
+
+3. COMMENT TESTER CHAQUE ROUTE
+   Chaque appel doit avoir l'en-tête :  X-Jeton: <la valeur de JETON_API définie dans config.php>
+   (ce jeton est dans config.php, sous JETON_API)
+
+   Remplacez ADRESSE-DU-DOSSIER par l'adresse web exacte de cet espace (celle de l'étape 2).
+
+   Avec curl (dans un terminal) :
+
+     Lister les candidats :
+       curl ADRESSE-DU-DOSSIER/candidats -H "X-Jeton: VOTRE_JETON"
+
+     Lire un candidat précis :
+       curl ADRESSE-DU-DOSSIER/candidats/talompa-arseine -H "X-Jeton: VOTRE_JETON"
+
+     Créer une clinique :
+       curl -X POST ADRESSE-DU-DOSSIER/cliniques -H "X-Jeton: VOTRE_JETON" -H "Content-Type: application/json" -d "{\"id\":\"c1\",\"nom\":\"Clinique Test\",\"email\":\"test@exemple.fr\"}"
+
+     Modifier :
+       curl -X PUT ADRESSE-DU-DOSSIER/cliniques/c1 -H "X-Jeton: VOTRE_JETON" -H "Content-Type: application/json" -d "{\"ville\":\"Berlin\"}"
+
+     Supprimer :
+       curl -X DELETE ADRESSE-DU-DOSSIER/cliniques/c1 -H "X-Jeton: VOTRE_JETON"
+
+   Avec Postman / Insomnia (plus simple, sans taper de commande) :
+     - Méthode (GET/POST/PUT/DELETE) + adresse comme ci-dessus.
+     - Onglet "Headers" : ajouter X-Jeton = votre jeton.
+     - Pour POST/PUT : onglet "Body" > "raw" > "JSON", et coller par ex. {"id":"c1","nom":"Clinique Test","email":"test@exemple.fr"}
+
+4. TABLES DISPONIBLES PAR CETTE API
+     candidats, redactions, cliniques, phases, phase_journal, envois, reponses
+
+   PAS disponibles (volontairement, par sécurité) :
+     utilisateurs, acces_candidats   (comptes et mots de passe : restent uniquement sur l'ordinateur du bureau)
+
+5. SÉCURITÉ
+   - config.php n'est jamais accessible par le navigateur (bloqué par .htaccess) : vérifiez en ouvrant
+     ADRESSE-DU-DOSSIER/config.php -> doit afficher une erreur 403, pas le contenu.
+   - Le site doit être en HTTPS.
+   - Ne donnez le jeton secret qu'aux logiciels qui doivent appeler cette API.

@@ -1,0 +1,36 @@
+Candidatures IA — Installation sur le PC de la secrétaire
+=============================================================
+
+Ce dossier contient tout ce qu'il faut : PHP (déjà configuré), l'application, et un script
+d'installation pour Ollama (l'IA). Pas besoin d'installer XAMPP sur ce PC.
+
+1. TRANSFÉRER CE DOSSIER
+   Copiez le dossier ENTIER "prospect-ia-php-portable" sur une clé USB, puis collez-le sur le
+   nouveau PC — n'importe où (par exemple directement sur le Bureau, ou dans Documents).
+
+2. INSTALLER L'IA (une seule fois)
+   Double-cliquez sur Installer.bat.
+   - S'il vous dit qu'Ollama n'est pas installé : un site s'ouvre dans le navigateur, téléchargez
+     et installez Ollama (bouton "Download for Windows"), PUIS relancez Installer.bat.
+   - La deuxième fois, il télécharge le modèle d'IA (plusieurs Go : ça peut prendre du temps selon
+     la connexion Internet du PC). Attendez que ce soit terminé.
+
+3. LANCER L'APPLICATION (à chaque utilisation)
+   Double-cliquez sur Demarrer.bat. Trois fenêtres s'ouvrent (Ollama, tâche de fond, serveur) et le
+   navigateur s'ouvre automatiquement sur l'application. Laissez ces 3 fenêtres ouvertes tant que
+   vous travaillez.
+
+4. SE CONNECTER
+   Utilisez le même compte que sur l'autre PC (les comptes sont partagés, sur la même base en
+   ligne) — ou créez un second compte depuis Réglages > Comptes utilisateurs, une fois connectée.
+
+5. DOCUMENTS DES CANDIDATS (CV, BAC, certificats, lettres envoyées...)
+   Ces fichiers sont copiés automatiquement sur l'espace web (pas besoin de compte Google, rien à
+   connecter) tant que les 3 fenêtres de Demarrer.bat restent ouvertes : la tâche de fond les
+   synchronise toutes les minutes, dans les deux sens, entre ce PC et l'autre. On peut aussi forcer
+   une synchro immédiate depuis Réglages > Espace documents > Copier maintenant.
+
+6. CE QUI EST DÉJÀ PARTAGÉ AUTOMATIQUEMENT
+   Candidats (informations), cliniques, phases, envois, réponses, comptes : tout est sur la même
+   base en ligne, donc déjà visible sur ce PC dès la connexion. Les documents (point 5) se
+   synchronisent aussi automatiquement, sans rien à connecter.

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Candidatures IA</title>
+  <link rel="icon" type="image/png" href="icone.png">
+  <meta name="theme-color" content="#0b3b3a">
+  <link rel="stylesheet" href="style.css?v=23">
+</head>
+<body>
+  <div id="chargement-initial" class="chargement-initial">
+    <div class="rond grand"></div>
+    <p>Chargement…</p>
+  </div>
+  <div id="ecran-connexion" class="connexion" hidden>
+    <aside class="cx-presentation">
+      <div class="cx-marque"><img src="icone.png" alt="" width="44" height="44"><span>Candidatures IA</span></div>
+      <h2>Des candidatures soignées, prêtes à partir.</h2>
+      <p>Préparez, relisez et envoyez les candidatures en soins infirmiers, sans quitter cet ordinateur.</p>
+      <ul>
+        <li><b>Lettres rédigées par l'IA</b><span>Une IA installée sur cet ordinateur : rien n'est envoyé sur Internet pour écrire.</span></li>
+        <li><b>Vous validez avant l'envoi</b><span>Chaque lettre est relue par une personne.</span></li>
+        <li><b>Chaque candidat envoie de sa propre adresse</b><span>Les cliniques lui répondent directement.</span></li>
+      </ul>
+    </aside>
+    <div class="cx-formulaire">
+      <form id="form-connexion" class="connexion-boite" autocomplete="on">
+        <div class="cx-marque cx-marque-mobile"><img src="icone.png" alt="" width="36" height="36"><span>Candidatures IA</span></div>
+        <div>
+          <h1 id="cx-titre">Connexion</h1>
+          <p class="aide" id="connexion-texte"></p>
+        </div>
+        <label class="champ-f"><span>Nom d'utilisateur</span><input type="text" id="cx-nom" name="username" autocomplete="username" required autofocus></label>
+        <label class="champ-f"><span>Mot de passe</span>
+          <input type="password" id="cx-mdp" name="password" autocomplete="current-password" required>
+          <small class="aide" id="cx-aide-mdp" hidden>8 caractères au moins.</small>
+        </label>
+        <label class="champ-f" id="cx-confirmation" hidden><span>Confirmer le mot de passe</span><input type="password" id="cx-mdp2" autocomplete="new-password"></label>
+        <p class="erreur-boite" id="cx-erreur" role="alert" hidden></p>
+        <button type="submit" class="principal cx-bouton" id="cx-ok">Se connecter</button>
+        <p class="cx-pied">Mot de passe oublié ? Demandez à l'administrateur de le réinitialiser.</p>
+      </form>
+    </div>
+  </div>
+  <!-- Accueil après la connexion : un espace par activité ; « Formation Pflege » ouvre le système actuel. -->
+  <div id="ecran-accueil" class="accueil" hidden>
+    <header class="ac-tete">
+      <div class="cx-marque"><img src="icone.png" alt="" width="40" height="40"><span>Candidatures IA</span></div>
+      <div class="ac-util">
+        <div class="ac-qui"><span id="ac-nom"></span><span id="version-app" class="version-app"></span></div>
+        <button type="button" id="btn-maj" class="ac-lien">Mettre à jour l'application</button>
+        <button type="button" id="btn-deconnexion" class="ac-lien">Se déconnecter</button>
+        <button type="button" id="btn-quitter" class="ac-lien">Quitter l'application</button>
+      </div>
+    </header>
+    <main class="ac-corps">
+      <section id="ac-menu">
+        <h1>Bienvenue</h1>
+        <p class="ac-sous">Choisissez un espace pour commencer.</p>
+        <div class="ac-tuiles">
+        <button type="button" class="ac-tuile" data-espace="formation-pflege">
+          <span class="ac-num">01</span>
+          <b>Formation Pflege</b>
+          <span class="ac-desc">Candidats, cliniques, phases de candidature et lettres de motivation.</span>
+          <span class="ac-aller">Ouvrir →</span>
+        </button>
+        <button type="button" class="ac-tuile bientot" data-espace="personnel-qualifie-pflege">
+          <span class="ac-num">02</span>
+          <b>Personnel qualifié Pflege</b>
+          <span class="ac-desc">Bientôt disponible</span>
+          <span class="ac-aller">Voir →</span>
+        </button>
+        <button type="button" class="ac-tuile bientot" data-espace="chauffeur-camion">
+          <span class="ac-num">03</span>
+          <b>Chauffeur Camion</b>
+          <span class="ac-desc">Bientôt disponible</span>
+          <span class="ac-aller">Voir →</span>
+        </button>
+        <button type="button" class="ac-tuile bientot" data-espace="medecin">
+          <span class="ac-num">04</span>
+          <b>Medecin</b>
+          <span class="ac-desc">Bientôt disponible</span>
+          <span class="ac-aller">Voir →</span>
+        </button>
+        <button type="button" class="ac-tuile bientot" data-espace="personnel-qualifie">
+          <span class="ac-num">05</span>
+          <b>Personnel qualifié</b>
+          <span class="ac-desc">Bientôt disponible</span>
+          <span class="ac-aller">Voir →</span>
+        </button>
+        </div>
+      </section>
+      <section id="ac-bientot" class="ac-bientot" hidden>
+        <span class="ac-badge">Bientôt disponible</span>
+        <h1 id="ac-bientot-titre"></h1>
+        <p class="ac-sous">Cet espace est en préparation. Il sera ajouté dans une prochaine version du logiciel.</p>
+        <button type="button" id="ac-retour" class="principal">← Retour à l'accueil</button>
+      </section>
+    </main>
+  </div>
+  <div id="message" class="message" role="status" hidden></div>
+
+  <div id="modale" class="modale" hidden>
+    <div class="modale-fond" id="modale-fond"></div>
+    <div class="modale-boite" role="dialog" aria-modal="true" aria-labelledby="modale-titre">
+      <h3 id="modale-titre"></h3>
+      <p id="modale-texte"></p>
+      <div id="modale-contenu" class="modale-contenu" hidden></div>
+      <p id="modale-erreur" class="modale-erreur" hidden></p>
+      <div class="modale-actions">
+        <button type="button" id="modale-annuler">Annuler</button>
+        <button type="button" id="modale-ok" class="principal">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="application" id="application" hidden>
+  <aside class="menu">
+    <div class="menu-tete">
+      <button type="button" id="btn-accueil" class="marque marque-lien" title="Revenir à l'accueil (tous les espaces)">Candidatures IA<small>← Tous les espaces</small></button>
+      <button type="button" id="btn-menu" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="onglets"><span></span><span></span><span></span></button>
+    </div>
+    <nav class="onglets" id="onglets" aria-label="Pages">
+      <button data-vue="tableau" class="actif">Phase de candidature</button>
+      <button type="button" class="groupe-menu" data-groupe="candidats" aria-expanded="false" aria-controls="sous-candidats">Candidats</button>
+      <div class="sous-liste" id="sous-candidats" hidden>
+      <button data-vue="candidats" data-sous="ajouter" class="sous-menu">Ajouter un candidat</button>
+      <button data-vue="candidats" data-sous="presenter" class="sous-menu">Présenter les candidats</button>
+      <button data-vue="candidats" data-sous="archives" class="sous-menu">Candidats archivés</button>
+      </div>
+      <button type="button" class="groupe-menu" data-groupe="cliniques" aria-expanded="false" aria-controls="sous-cliniques">Cliniques</button>
+      <div class="sous-liste" id="sous-cliniques" hidden>
+      <button data-vue="cliniques" data-sous="liste" class="sous-menu">Liste des cliniques</button>
+      <button data-vue="cliniques" data-sous="ajouter" class="sous-menu">Ajouter une clinique</button>
+      <button data-vue="cliniques" data-sous="importer" class="sous-menu">Importer des cliniques</button>
+      </div>
+      <button data-vue="reglages">Réglages</button>
+    </nav>
+    <div class="ia-etat-menu">
+      <button type="button" id="btn-charger-ia" class="quitter maj-bouton">Charger le modèle IA</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="cloche-zone">
+      <button type="button" id="btn-cloche" class="cloche" aria-label="Notifications" aria-expanded="false" aria-controls="panneau-notif" title="Notifications">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+        <span id="cloche-compteur" class="cloche-compteur" hidden>0</span>
+      </button>
+      <div id="panneau-notif" class="panneau-notif" role="dialog" aria-label="Notifications" hidden>
+        <div class="pn-tete">
+          <div class="pn-titre-zone"><h2>Notifications</h2><span id="pn-nb" class="pn-nb" hidden></span></div>
+          <button type="button" id="pn-tout-lu" class="pn-lien">Tout marquer comme lu</button>
+        </div>
+        <div class="pn-filtres" role="tablist">
+          <button type="button" data-filtre-notif="tout" class="actif">Tout</button>
+          <button type="button" data-filtre-notif="reponse">Réponses</button>
+          <button type="button" data-filtre-notif="phase">Phases</button>
+        </div>
+        <div id="pn-liste" class="pn-liste"></div>
+        <div class="pn-pied">Réponses des cliniques et fins de phase · 30 derniers jours</div>
+      </div>
+    </div>
+    <div id="chargement-vue" class="chargement-vue" hidden><div class="rond grand"></div></div>
+    <div id="bandeau-ia" class="bandeau-ia" hidden role="status" aria-live="polite">
+      <div class="bia-ligne"><b id="bia-titre"></b><span class="bia-detail" id="bia-detail"></span></div>
+      <div class="barre-progres"><i id="bia-barre"></i></div>
+      <div class="bia-pied"><span id="bia-pourcent"></span><span id="bia-temps"></span></div>
+      <div class="bia-conseil" id="bia-conseil"></div>
+      <div class="bia-actions"><button type="button" class="mini danger" id="bia-arreter" hidden>Arrêter la rédaction</button></div>
+    </div>
+    <!-- Écran 1 : Candidats -->
+    <section id="vue-candidats" class="vue">
+      <div class="titre-ligne">
+        <div>
+          <h2 class="titre-page" id="cand-titre">Présenter les candidats</h2>
+          <p class="aide" id="cand-resume"></p>
+        </div>
+      </div>
+
+      <!-- Onglet 1 : formulaire d'ajout -->
+      <div id="cand-ajouter" class="panneau-cand" hidden>
+        <div class="zone-formulaire" id="zone-ajout"></div>
+      </div>
+
+      <!-- Onglet 2 : liste des candidats à présenter aux cliniques -->
+      <div id="cand-presenter" class="panneau-cand">
+        <div class="carte" id="zone-presenter"></div>
+      </div>
+
+      <!-- Candidats archivés (motif, date, restauration) -->
+      <div id="cand-archives" class="panneau-cand" hidden>
+        <div class="carte" id="zone-archives"></div>
+      </div>
+
+      <!-- Page détail d'un candidat -->
+      <div id="cand-detail" class="panneau-cand" hidden>
+        <button type="button" class="secondaire retour" id="btn-retour">Retour à la liste</button>
+        <div class="carte detail" id="detail-candidat"></div>
+      </div>
+    </section>
+
+    <!-- Écran : gestion des cliniques -->
+    <section id="vue-cliniques" class="vue" hidden>
+      <div id="clinique-detail" hidden></div>
+      <!-- Sous-page : liste des cliniques -->
+      <div id="cliniques-liste" class="panneau-cli">
+        <div class="titre-ligne">
+          <div>
+            <h2 class="titre-page">Liste des cliniques</h2>
+            <p class="aide" id="cliniques-resume"></p>
+          </div>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">
+            <input type="text" id="recherche-clinique" placeholder="Rechercher une clinique (nom, ville, e-mail)" class="recherche">
+          </div>
+          <div class="tableau-scroll"><table id="table-gestion-cliniques"></table></div>
+        </div>
+      </div>
+
+      <!-- Sous-page : ajouter (ou modifier) une clinique -->
+      <div id="cliniques-ajouter" class="panneau-cli" hidden>
+        <div class="titre-ligne">
+          <div>
+            <h2 class="titre-page" id="cli-form-titre">Ajouter une clinique</h2>
+            <p class="aide">Le nom et l'adresse e-mail suffisent.</p>
+          </div>
+        </div>
+        <div class="carte" id="form-clinique"></div>
+      </div>
+
+      <!-- Sous-page : importer des cliniques depuis un fichier Excel -->
+      <div id="cliniques-importer" class="panneau-cli" hidden>
+        <div class="titre-ligne">
+          <div>
+            <h2 class="titre-page">Importer des cliniques</h2>
+            <p class="aide">Ajoutez plusieurs cliniques d'un coup depuis un fichier Excel (.xlsx, .xls) ou CSV.</p>
+          </div>
+        </div>
+        <div class="carte etapes-import">
+          <h2>1. Télécharger le modèle</h2>
+          <p class="aide">Une ligne par clinique.</p>
+          <a class="bouton secondaire" href="/api/cliniques/modele" download>Télécharger le modèle</a>
+          <h2>2. Importer le fichier rempli</h2>
+          <p class="aide">Choisissez le fichier : les cliniques sont ajoutées et la liste s'affiche ensuite.</p>
+          <button id="btn-import" class="principal">Importer un fichier Excel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Écran 3 : Tableau de bord -->
+    <section id="vue-tableau" class="vue" hidden>
+      <!-- Liste des phases de candidature -->
+      <div id="phases-liste">
+        <div class="titre-ligne">
+          <div>
+            <h2 class="titre-page">Phase de candidature</h2>
+            <p class="aide">Chaque lancement est une phase : vous choisissez les candidats, l'agent IA rédige leurs lettres puis les envoie aux cliniques.</p>
+          </div>
+          <div class="boutons"><button id="btn-nouvelle-phase" class="principal">Nouvelle phase de candidature</button></div>
+        </div>
+        <div class="carte phase-courante" id="phase-courante" hidden></div>
+        <div class="tuiles" id="tuiles-global"></div>
+        <div class="carte">
+          <h2>Toutes les phases</h2>
+          <div id="table-phases"></div>
+        </div>
+      </div>
+
+      <!-- Détail d'une phase -->
+      <div id="phase-detail" hidden>
+        <button type="button" class="secondaire retour" id="btn-retour-phases">Retour aux phases</button>
+        <div class="titre-ligne">
+          <div>
+            <h2 class="titre-page" id="phase-titre"></h2>
+            <p class="aide" id="phase-meta"></p>
+            <p class="aide" id="derniere-verif"></p>
+          </div>
+          <div class="boutons">
+            <button id="btn-arreter-phase" class="danger secondaire" hidden>Arrêter la phase</button>
+            <button id="btn-demarrer-phase" class="principal" hidden>Démarrer la phase</button>
+            <button id="btn-reprendre-phase" class="principal" hidden>Relancer la phase</button>
+            <button id="btn-envoyer-phase" class="principal" hidden>Envoyer les lettres validées</button>
+            <button id="btn-geler-phase" class="danger secondaire" hidden>Geler la phase</button>
+            <button id="btn-verifier" class="secondaire">Vérifier les réponses</button>
+            <button id="btn-saisie" class="secondaire">Marquer une réponse à la main</button>
+            <a id="btn-export" class="bouton secondaire" href="/api/export">Exporter en Excel</a>
+          </div>
+        </div>
+        <div id="panneau-saisie" class="carte" hidden></div>
+        <div class="carte">
+          <div class="carte-titre">
+            <div class="sous-onglets">
+              <button data-sous="candidat" class="actif">Par candidat</button>
+              <button data-sous="clinique">Par clinique</button>
+            </div>
+            <div class="filtres">
+              <label>Candidat <select id="filtre-candidat"><option value="">Tous</option></select></label>
+              <label>Du <input type="date" id="filtre-du"></label>
+              <label>Au <input type="date" id="filtre-au"></label>
+            </div>
+          </div>
+          <div id="resultats"></div>
+          <div id="detail-resultat"></div>
+        </div>
+        <div class="tuiles" id="tuiles"></div>
+        <div class="carte" id="phase-suivi"></div>
+        <div class="carte" id="phase-lettres" hidden></div>
+        <div class="deux-colonnes egal">
+          <div class="carte"><h2>Envois et réponses par semaine</h2><div id="graphique"></div></div>
+          <div class="carte"><h2>Réponses par catégorie</h2><div id="categories"></div></div>
+        </div>
+        <div class="carte" id="historique"></div>
+      </div>
+    </section>
+
+    <!-- Écran 4 : Réglages -->
+    <section id="vue-reglages" class="vue" hidden>
+      <div class="titre-ligne">
+        <div>
+          <h2 class="titre-page">Réglages</h2>
+          <p class="aide">Tout se règle ici. Pensez à enregistrer vos modifications en bas de page.</p>
+        </div>
+      </div>
+      <div id="reglages-formulaire"></div>
+      <div class="barre-actions">
+        <span id="reglages-etat" class="aide" style="margin-right:auto"></span>
+        <button id="reglages-annuler" class="secondaire" hidden>Annuler les modifications</button>
+        <button id="reglages-enregistrer" class="principal" disabled>Enregistrer les réglages</button>
+      </div>
+    </section>
+  </main>
+  </div>
+  <script src="app.js?v=48"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Secrets : clés et mots de passe (des modèles *.exemple.php sont fournis à la place)
+.env
+app/lib/secrets.php
+passerelle/config.php
+candidate-TGS-API/config.php
+
+# Données personnelles des candidats et données de travail
+candidats/
+data/
+
+# Dépendances Composer (recréées par « composer install »)
+vendor/
+
+# Documents de présentation (peuvent contenir des données réelles)
+presentation/
+
+# Fichiers système
+Thumbs.db
+desktop.ini
+.DS_Store

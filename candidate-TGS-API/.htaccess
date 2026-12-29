@@ -1,0 +1,11 @@
+# Le fichier de réglages ne doit jamais être téléchargeable
+<Files "config.php">
+  Require all denied
+</Files>
+Options -Indexes
+
+RewriteEngine On
+# Si le fichier ou dossier demandé n'existe pas réellement, on passe tout par index.php (Flight gère les routes)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

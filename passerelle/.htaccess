@@ -1,0 +1,5 @@
+# Le fichier de réglages ne doit jamais être téléchargeable
+<Files "config.php">
+  Require all denied
+</Files>
+Options -Indexes
