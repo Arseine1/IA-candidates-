@@ -11,8 +11,13 @@ do {
     // Verrou obtenu : une tâche encore « en cours » vient d'un processus mort, elle est reprise en premier.
     while ($t = $memoire->taches(null, ['en_cours'])[0] ?? $memoire->taches(null, ['en_attente'])[0] ?? null) {
         $cache = &cacheDistantParRequete();
-        $cache = []; // données relues à chaque tâche : ce processus peut durer longtemps
-        orchestrateurAgent()->traiter($t['id']);
+        $cache = []; // données et réglages relus à chaque tâche : ce processus peut durer longtemps
+        chargerReglages();
+        try { orchestrateurAgent()->traiter($t['id']); } catch (Throwable $e) {
+            // Assistant mal installé (fichier manquant...) : la tâche échoue, elle ne bloque pas les suivantes.
+            error_log("Assistant : $e");
+            $memoire->modifierTache($t['id'], function (&$t) use ($e) { $t['etat'] = 'echouee'; $t['erreur'] = $e instanceof RuntimeException ? $e->getMessage() : "Une erreur imprévue s'est produite."; });
+        }
     }
     flock($verrou, LOCK_UN);
     fclose($verrou);

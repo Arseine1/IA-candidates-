@@ -163,9 +163,9 @@ final class OutilsCandidats
             $obligatoire = in_array($type, TYPES_DOC, true);
             $etat = $d['present'] ? 'Présent' : ($obligatoire ? 'Manquant' : 'Non déposé (facultatif)');
             $lignes[] = [LIBELLES_DOC[$type], $etat, (string)($d['fichier'] ?? '')];
-            $texte[] = LIBELLES_DOC[$type] . ' : ' . mb_strtolower($etat);
+            $texte[$etat][] = LIBELLES_DOC[$type];
         }
-        return new Resultat("Documents de {$c['nom']}. " . implode(' ; ', $texte), [['type' => 'tableau', 'titre' => "Documents de {$c['nom']}", 'colonnes' => ['Document', 'État', 'Fichier'], 'lignes' => $lignes, 'source' => 'Dossier du candidat']], self::ref($c));
+        return new Resultat("Documents de {$c['nom']}. " . implode('. ', array_map(fn($e, $l) => "$e : " . implode(', ', $l), array_keys($texte), $texte)) . '.', [['type' => 'tableau', 'titre' => "Documents de {$c['nom']}", 'colonnes' => ['Document', 'État', 'Fichier'], 'lignes' => $lignes, 'source' => 'Dossier du candidat']], self::ref($c));
     }
 
     private static function historique(array $c): Resultat

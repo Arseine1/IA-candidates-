@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="icone.png">
   <meta name="theme-color" content="#0b3b3a">
   <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="assistant.css?v=1">
 </head>
 <body>
   <div id="chargement-initial" class="chargement-initial">
@@ -122,6 +123,7 @@
       <button type="button" id="btn-menu" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="onglets"><span></span><span></span><span></span></button>
     </div>
     <nav class="onglets" id="onglets" aria-label="Pages">
+      <button data-vue="assistant">Assistant</button>
       <button data-vue="tableau" class="actif">Phase de candidature</button>
       <button type="button" class="groupe-menu" data-groupe="candidats" aria-expanded="false" aria-controls="sous-candidats">Candidats</button>
       <div class="sous-liste" id="sous-candidats" hidden>
@@ -316,6 +318,29 @@
       </div>
     </section>
 
+    <!-- Écran : Assistant -->
+    <section id="vue-assistant" class="vue" hidden>
+      <h2 class="titre-page">Assistant</h2>
+      <p class="aide">Posez une question sur vos candidats. Tout reste sur cet ordinateur, et rien n'est modifié sans votre accord.</p>
+      <div class="as-grille">
+        <aside class="carte as-liste">
+          <button type="button" id="as-nouvelle" class="secondaire">Nouvelle conversation</button>
+          <nav id="as-conversations" aria-label="Conversations"></nav>
+        </aside>
+        <div class="carte as-fil">
+          <div id="as-messages" class="as-messages" aria-live="polite"></div>
+          <form id="as-form" class="as-saisie">
+            <textarea id="as-texte" rows="2" maxlength="4000" aria-label="Votre demande" placeholder="Que manque-t-il au dossier de… ?"></textarea>
+            <button type="submit" class="principal" id="as-envoyer">Envoyer</button>
+          </form>
+        </div>
+        <aside class="as-cote">
+          <div class="carte"><h3>Tâche en cours</h3><div id="as-tache"></div></div>
+          <div class="carte"><h3>Historique des opérations</h3><div id="as-journal"></div></div>
+        </aside>
+      </div>
+    </section>
+
     <!-- Écran 4 : Réglages -->
     <section id="vue-reglages" class="vue" hidden>
       <div class="titre-ligne">
@@ -325,6 +350,7 @@
         </div>
       </div>
       <div id="reglages-formulaire"></div>
+      <section id="reglages-assistant" class="carte bloc-reglage"></section>
       <div class="barre-actions">
         <span id="reglages-etat" class="aide" style="margin-right:auto"></span>
         <button id="reglages-annuler" class="secondaire" hidden>Annuler les modifications</button>
@@ -334,5 +360,6 @@
   </main>
   </div>
   <script src="app.js?v=48"></script>
+  <script src="assistant.js?v=1"></script>
 </body>
 </html>

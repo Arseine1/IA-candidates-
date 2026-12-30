@@ -36,7 +36,6 @@ final class Orchestrateur
                 $t = $this->avancer($t);
             }
         } catch (ArretDemande) {
-            $this->memoire->effacerArret($id);
             $this->clore($id, 'arretee', 'Arrêté à votre demande.');
         } catch (Throwable $e) {
             $message = $e instanceof ErreurOllama || $e instanceof ErreurAgent || $e instanceof RuntimeException && get_class($e) !== 'PDOException'
@@ -283,6 +282,7 @@ final class Orchestrateur
             $t['appels'] = $t['file'] = $t['dialogue'] = $t['blocs'] = $t['donnees'] = [];
             foreach ($t['etapes'] as &$e) if (in_array($e['etat'], ['attente', 'en_cours'], true)) $e['etat'] = 'arrete';
         });
+        $this->memoire->effacerArret($id); // demandé trop tard ou pris en compte : il ne doit pas toucher la suite
         return null;
     }
     private function info(string $id, string $texte): void { $this->memoire->modifierTache($id, function (&$t) use ($texte) { $t['info'] = $texte; }); }
