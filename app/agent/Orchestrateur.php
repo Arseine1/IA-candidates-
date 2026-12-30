@@ -134,7 +134,7 @@ final class Orchestrateur
     {
         ['nom' => $nom, 'arguments' => $args] = $t['appels'][0];
         $o = $this->outils->trouver($nom);
-        if (!$o || $o instanceof Outil && $o->interne) return $this->corriger($t, $nom, "l'outil « $nom » n'existe pas.");
+        if (!$o || $o instanceof Outil && $o->interne) return $this->corriger($t, $nom, "l'outil « $nom » n'existe pas. Si aucun outil ne convient, réponds par une phrase.");
         try { $args = RegistreOutils::valider($o, $args); } catch (ErreurParametres $e) { return $this->corriger($t, $nom, $e->getMessage()); }
         $decision = $this->permissions->decision($o);
         if ($decision === Outil::INTERDIT) return $this->corriger($t, $nom, "l'outil « $nom » est désactivé par l'administrateur.");
@@ -169,7 +169,16 @@ final class Orchestrateur
             if ($r->candidat) $t['candidat'] = $r->candidat;
             $t['dialogue'][] = ['role' => 'tool', 'tool_name' => $o->nom, 'content' => mb_substr($r->texte, 0, self::CARACTERES_RESULTAT)];
         });
-        return $r->question ? $this->clore($t['id'], 'terminee', $r->texte) : $t;
+        if ($r->question) return $this->clore($t['id'], 'terminee', $r->texte);
+        // Tous les outils de ce tour écrivent eux-mêmes leur conclusion : inutile de la faire reformuler.
+        $textes = [];
+        foreach (array_reverse($t['dialogue']) as $m) {
+            if ($m['role'] !== 'tool') break;
+            $outil = $this->outils->trouver($m['tool_name']);
+            if (!$outil instanceof Outil || !$outil->conclut || str_starts_with($m['content'], 'Erreur : ')) return $t;
+            array_unshift($textes, $m['content']);
+        }
+        return $t['appels'] ? $t : $this->clore($t['id'], 'terminee', implode("\n", $textes));
     }
 
     // ---------- Scénarios ----------

@@ -42,9 +42,11 @@ final class ClientOllama implements MoteurIa
         }, $arret, $this->delaiSecondes);
         if (!$appels) {
             // Les petits modèles écrivent parfois l'appel dans leur texte au lieu d'utiliser le canal prévu.
-            $j = json_decode(trim(preg_replace('/^```(?:json)?|```$/m', '', trim($contenu))), true);
+            $debut = strpos($contenu, '{');
+            $j = $debut === false ? null : json_decode(substr($contenu, $debut, strrpos($contenu, '}') - $debut + 1), true);
+            // Un nom d'outil inventé est transmis aussi : l'orchestrateur le refuse et le modèle se corrige.
             $noms = array_map(fn($o) => $o['function']['name'], $outils);
-            if (is_array($j) && in_array($j['name'] ?? null, $noms, true)) {
+            if (is_array($j) && is_string($j['name'] ?? null) && (in_array($j['name'], $noms, true) || isset($j['parameters']) || isset($j['arguments']))) {
                 $args = $j['parameters'] ?? $j['arguments'] ?? [];
                 $appels[] = ['nom' => $j['name'], 'arguments' => is_array($args) ? $args : []];
                 $contenu = '';

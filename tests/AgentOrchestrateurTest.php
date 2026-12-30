@@ -48,6 +48,8 @@ final class AgentOrchestrateurTest extends TestCase
             new Outil('rediger_lettre', 'Rédiger une lettre', 'x', ['candidat' => ['description' => 'x', 'obligatoire' => true]], Outil::A_VALIDER,
                 function ($a) { $this->lettres[] = $a['candidat']; return new Resultat('Lettre lancée.'); },
                 fn($a) => "Rédiger pour {$a['candidat']} ({$this->etatLettre}) ?"));
+        // Pour ces tests, ces deux outils laissent le modèle conclure (comme le feront ceux qui demandent un raisonnement).
+        foreach (['consulter_candidat', 'consulter_historique'] as $o) $registre->trouver($o)->conclut = false;
         return new Orchestrateur($this->ia, $registre, new Permissions($desactives), $this->m, $this->j, 'm', [], 'CONSIGNES', $occupe);
     }
     private function demande(string $texte = 'demande'): string
@@ -104,13 +106,13 @@ final class AgentOrchestrateurTest extends TestCase
     public function testLimiteDeTours(): void
     {
         $noms = ['mbarga', 'talompa', 'essomba', 'NGONO Marie', 'NGONO Marie-Claire', 'MBARGA Alice', 'TALOMPA Arseine', 'ESSOMBA Paul'];
-        $this->orchestrateur(array_map(fn($n) => [['lister_documents', ['candidat' => $n]]], $noms))->traiter($id = $this->demande());
+        $this->orchestrateur(array_map(fn($n) => [['consulter_candidat', ['candidat' => $n]]], $noms))->traiter($id = $this->demande());
         $this->assertStringContainsString("trop d'étapes", $this->dernier()['texte']);
         $this->assertCount(8, $this->ia->recus);
     }
     public function testAppelRepeteNonReexecute(): void
     {
-        $a = [['lister_documents', ['candidat' => 'mbarga']]];
+        $a = [['consulter_candidat', ['candidat' => 'mbarga']]];
         $this->orchestrateur([$a, $a, 'fini'])->traiter($id = $this->demande());
         $this->assertCount(1, $this->dernier()['blocs']);
     }
@@ -191,7 +193,7 @@ final class AgentOrchestrateurTest extends TestCase
 
     public function testOllamaFermePuisReessai(): void
     {
-        $this->orchestrateur([[['lister_documents', ['candidat' => 'mbarga']]], new ErreurOllama('Ollama fermé')])->traiter($id = $this->demande());
+        $this->orchestrateur([[['consulter_candidat', ['candidat' => 'mbarga']]], new ErreurOllama('Ollama fermé')])->traiter($id = $this->demande());
         $t = $this->m->lireTache($id);
         $this->assertSame(['echouee', 'Ollama fermé'], [$t['etat'], $t['erreur']]);
         $this->m->modifierTache($id, function (&$t) { $t['etat'] = 'en_attente'; });
@@ -226,6 +228,18 @@ final class AgentOrchestrateurTest extends TestCase
         $this->orchestrateur(['fini'])->traiter($id);
         $this->assertSame('terminee', $this->m->lireTache($id)['etat']);
     }
+    public function testListesEtDocumentsRedigesParLeCode(): void
+    {
+        // Le modèle n'est appelé qu'une fois : il ne peut pas déformer le résultat.
+        $this->orchestrateur([[['rechercher_candidat', ['situation' => 'archive']]]])->traiter($this->demande());
+        $this->assertSame('Aucun candidat ne correspond.', $this->dernier()['texte']);
+        $this->orchestrateur([[['lister_documents', ['candidat' => 'talompa']], ['lister_documents', ['candidat' => 'mbarga']]]])->traiter($this->demande());
+        $this->assertStringContainsString('Manquant : CV', $this->dernier()['texte']);
+        $this->assertStringContainsString('Documents de MBARGA Alice', $this->dernier()['texte']);
+        // Une autre information demandée en même temps : le modèle conclut.
+        $this->orchestrateur([[['lister_documents', ['candidat' => 'talompa']], ['consulter_candidat', ['candidat' => 'talompa']]], 'fini'])->traiter($this->demande());
+        $this->assertSame('fini', $this->dernier()['texte']);
+    }
     public function testAttendLaFinDUneLettre(): void
     {
         $n = 0;
@@ -238,7 +252,7 @@ final class AgentOrchestrateurTest extends TestCase
         foreach (['consulter_candidat', 'lister_documents', 'consulter_historique', 'verifier_dossier'] as $o) $outils[] = [[$o, ['candidat' => 'mbarga']], ['rechercher_candidat', []]];
         $this->orchestrateur([...$outils, 'fin', 'fin'])->traiter($this->demande());
         $envoye = json_encode($this->ia->recus, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        $this->assertStringContainsString('Camerounaise', $envoye);
+        $this->assertStringContainsString('fiche de MBARGA Alice', $envoye);
         foreach ([DossiersFictifs::MOT_DE_PASSE, JETON_DISTANT, $this->d, 'alice@gmail.com'] as $s) $this->assertStringNotContainsString($s, $envoye);
     }
     public function testLeContexteResteBorne(): void

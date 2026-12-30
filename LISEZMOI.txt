@@ -62,8 +62,8 @@ un serveur extérieur (sauf si vous connectez Google Drive, comme avant).
    sont incomplets ? », « Montre-moi la fiche de... », « Rédige la lettre de... ».
    - L'IA est celle de cet ordinateur (Ollama), la même que pour les lettres. Aucune IA en ligne.
    - Rien n'est modifié sans votre accord : l'assistant décrit l'action, vous cliquez sur Autoriser ou Refuser.
-   - Les tableaux et les fiches viennent directement de l'application. Les phrases, elles, sont écrites
-     par l'IA : en cas de doute, fiez-vous au tableau.
+   - Les fiches, les tableaux et les phrases qui parlent d'un dossier viennent de l'application, pas de
+     l'IA. L'IA choisit seulement quoi chercher : vérifiez que c'est bien le candidat voulu.
    - Pendant la rédaction d'une lettre, l'assistant attend son tour.
    - Réglages > Assistant (administrateur) : choisir ou télécharger un modèle, couper un outil.
    - Les conversations et l'historique des opérations restent sur cet ordinateur (dossier data/agent/).

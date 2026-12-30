@@ -51,6 +51,9 @@ final class AgentOutilsTest extends TestCase
     {
         $f = $this->executer('consulter_candidat', ['candidat' => 'mbarga'])->blocs[0]['champs'];
         $this->assertContains(['Date de naissance', '01/05/2002'], $f);
+        $tel = $this->executer('consulter_candidat', ['candidat' => 'mbarga', 'information' => 'telephone']);
+        $this->assertStringContainsString('de MBARGA Alice : +237 600.', $tel->texte);
+        $this->assertStringContainsString('non renseigné', $this->executer('consulter_candidat', ['candidat' => 'talompa', 'information' => 'telephone'])->texte);
         $h = $this->executer('consulter_historique', ['candidat' => 'mbarga']);
         $this->assertStringContainsString('1 candidature(s) envoyée(s)', $h->texte);
         $this->assertSame(['10/12/2026', 'Klinik Berlin', 'Envoyée', 'Entretien proposé'], $h->blocs[1]['lignes'][0]);

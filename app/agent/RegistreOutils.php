@@ -34,6 +34,7 @@ final class Outil
         public Closure $executer,
         public ?Closure $preparer = null,
         public bool $interne = false,    // étape de scénario, invisible pour le modèle
+        public bool $conclut = false,    // son texte est la réponse finale : le modèle ne le reformule pas (il pourrait le déformer)
     ) {
         if ($risque === self::A_VALIDER && !$preparer) throw new LogicException("$nom : une action à valider doit pouvoir être décrite.");
     }

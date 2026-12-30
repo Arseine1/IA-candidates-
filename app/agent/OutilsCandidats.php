@@ -104,13 +104,14 @@ final class OutilsCandidats
             new Outil('rechercher_candidat', 'Rechercher des candidats', "Cherche des candidats par nom, ou donne la liste des candidats (sans nom). Peut filtrer par situation.",
                 ['nom' => ['description' => 'Nom ou prénom cherché. Laisser vide pour tous les candidats'],
                  'situation' => ['description' => 'actif, presente (a contacté toutes les cliniques), gele ou archive. Laisser vide pour toutes', 'enum' => self::SITUATIONS]],
-                Outil::LECTURE, self::rechercher(...)),
+                Outil::LECTURE, self::rechercher(...), conclut: true),
             new Outil('consulter_candidat', 'Consulter la fiche', "Affiche la fiche d'un candidat : naissance, nationalité, langue, adresse, téléphone, e-mail, motivation, expérience.",
-                $candidat, Outil::LECTURE, self::avecCandidat(self::consulter(...))),
+                $candidat + ['information' => ['description' => "Seulement si une information précise est demandée ; laisser vide pour toute la fiche", 'enum' => array_column(CHAMPS_INFOS, 0)]],
+                Outil::LECTURE, self::avecCandidat(self::consulter(...)), conclut: true),
             new Outil('lister_documents', 'Lister les documents', "Liste les documents déposés par un candidat (CV, bac, traduction, certificat de langue, passeport).",
-                $candidat, Outil::LECTURE, self::avecCandidat(self::documents(...))),
+                $candidat, Outil::LECTURE, self::avecCandidat(self::documents(...)), conclut: true),
             new Outil('consulter_historique', "Consulter l'historique", "Affiche les candidatures envoyées par un candidat aux cliniques, les réponses reçues et ses phases.",
-                $candidat, Outil::LECTURE, self::avecCandidat(self::historique(...))),
+                $candidat, Outil::LECTURE, self::avecCandidat(self::historique(...)), conclut: true),
             new Outil('rediger_lettre', 'Rédiger une lettre', "Fait rédiger une nouvelle lettre de motivation pour un candidat. Seulement si l'utilisateur demande clairement d'écrire ou de refaire la lettre.",
                 $candidat, Outil::A_VALIDER, self::avecCandidat(self::rediger(...)), self::avecCandidat(self::preparerLettre(...))),
 
@@ -140,17 +141,19 @@ final class OutilsCandidats
         if (isset($a['situation'])) $liste = array_values(array_filter($liste, fn($c) => $c['situation'] === $a['situation']));
         if (!$liste) return new Resultat('Aucun candidat ne correspond.');
         $n = count($liste);
-        $noms = implode(' ; ', array_map(fn($c) => "{$c['nom']} ({$c['situationLibelle']})", array_slice($liste, 0, 40)));
-        return new Resultat("$n candidat" . ($n > 1 ? 's' : '') . " : $noms" . ($n > 40 ? ' ; …' : ''),
+        $noms = $n > 10 ? '' : ' : ' . implode(', ', array_map(fn($c) => "{$c['nom']} (" . mb_strtolower($c['situationLibelle']) . ')', $liste));
+        return new Resultat("$n candidat" . ($n > 1 ? 's' : '') . "$noms.",
             [['type' => 'tableau', 'titre' => "$n candidat" . ($n > 1 ? 's' : ''), 'colonnes' => ['Candidat', 'Situation', 'Dossier', 'Candidatures', 'Réponses'],
                 'lignes' => array_map(fn($c) => [$c['nom'], $c['situationLibelle'], $c['etat'], (string)$c['candidatures'], (string)$c['reponses']], $liste), 'source' => 'Liste des candidats']],
             $n === 1 ? self::ref($liste[0]) : null);
     }
 
-    private static function consulter(array $c): Resultat
+    private static function consulter(array $c, array $a): Resultat
     {
-        $f = array_filter(self::fiche($c), fn($x) => $x['valeur'] !== '');
-        $texte = "Fiche de {$c['nom']} ({$c['situationLibelle']}). " . implode(' ; ', array_map(fn($x) => "{$x['libelle']} : " . mb_substr($x['valeur'], 0, 250), $f));
+        $f = self::fiche($c);
+        $x = $f[$a['information'] ?? ''] ?? null;
+        $texte = !$x ? "Voici la fiche de {$c['nom']}." : "{$x['libelle']} de {$c['nom']} : " . ($x['valeur'] !== '' ? $x['valeur'] : 'non renseigné dans sa fiche') . '.';
+        $f = array_filter($f, fn($x) => $x['valeur'] !== '');
         return new Resultat($texte, [['type' => 'fiche', 'titre' => $c['nom'], 'champs' => array_merge([['Situation', $c['situationLibelle'] . ($c['motifStatut'] !== '' ? " ({$c['motifStatut']})" : '')]],
             array_values(array_map(fn($x) => [$x['libelle'], $x['valeur']], $f))), 'source' => 'Fiche du candidat']], self::ref($c));
     }
@@ -178,7 +181,7 @@ final class OutilsCandidats
         $reponses = [];
         foreach ($envois as $e) {
             $r = $parEnvoi[$e['id']] ?? [];
-            foreach ($r as $x) $reponses[] = "{$e['clinique']} : {$x['categorie']} le " . self::jour($x['date']);
+            foreach ($r as $x) $reponses[] = "{$e['clinique']} : « {$x['categorie']} », reçue le " . self::jour($x['date']);
             $lignes[] = [self::jour($e['date']), (string)($e['clinique'] ?? ''), $e['statut'] === 'envoye' ? 'Envoyée' : 'Erreur', implode(', ', array_map(fn($x) => $x['categorie'], $r)) ?: '–'];
         }
         $phases = [];

@@ -35,6 +35,12 @@ final class AgentClientTest extends TestCase
         // Certains modèles écrivent l'appel dans leur texte.
         $this->assertSame($attendu, $this->converser('echo json_encode(["message" => ["content" => "```json\n{\"name\":\"chercher\",\"parameters\":{\"nom\":\"X\"}}\n```"]]);')['appels']);
         $this->assertSame([], $this->converser('echo json_encode(["message" => ["content" => "{\"name\":\"autre\"}"]]);')['appels']);
+        $this->assertSame($attendu, $this->converser('echo json_encode(["message" => ["content" => "Je vérifie. {\"name\": \"chercher\", \"parameters\": {\"nom\": \"X\"}}"]]);')['appels']);
+    }
+    public function testOutilInventeNonAfficheTelQuel(): void
+    {
+        $r = $this->converser('echo json_encode(["message" => ["content" => "{\"name\": \"inventer\", \"parameters\": {}}"]]);');
+        $this->assertSame(['contenu' => '', 'appels' => [['nom' => 'inventer', 'arguments' => []]]], $r);
     }
     public function testErreursLisibles(): void
     {
