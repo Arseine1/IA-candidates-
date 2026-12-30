@@ -15,6 +15,23 @@ final class OutilsBureau
 {
     private static function ref(array $c): array { return ['id' => $c['id'], 'nom' => $c['nom']]; }
 
+    // Demandes dont le sens est certain : elles vont droit à l'outil, sans passer par le modèle.
+    public static function appelsDirects(string $texte): array
+    {
+        $coupes = $GLOBALS['config']['agentOutilsDesactives'];
+        // Une traduction : le texte collé n'est jamais lu comme une demande.
+        if (Traduction::demande($texte) !== null && !in_array('traduire', $coupes, true)) return [['nom' => 'traduire', 'arguments' => []]];
+        if (preg_match("/^(?:que|qu'est[- ]ce que) (?:sais[- ]tu|peux[- ]tu|tu (?:sais|peux)) faire ?\\??$/", sansAccents($texte))) return [['nom' => 'expliquer_aide', 'arguments' => []]];
+        // Clinique choisie d'un clic (ou phrase de même forme) : candidat et clinique sont déjà connus.
+        if (preg_match('/^Prépare un e-mail de (.{2,200}?) à (.{2,200}?) : .{15}/su', $texte, $x) && !in_array('preparer_courriel', $coupes, true)) return [['nom' => 'preparer_courriel', 'arguments' => ['candidat' => $x[1], 'clinique' => $x[2]]]];
+        return [];
+    }
+
+    private static function aide(): Resultat
+    {
+        return new Resultat("Je peux chercher un candidat, montrer sa fiche, ses documents et son historique, contrôler les dossiers et le visa, faire rédiger une lettre de motivation, remplir et signer un formulaire PDF, préparer un e-mail à une clinique, traduire entre le français et l'allemand, faire un bilan et vous dire ce qui est à faire. Rien n'est envoyé ni enregistré sans votre accord.");
+    }
+
     private static function visa(array $a): Resultat
     {
         $c = OutilsCandidats::un($a['candidat'], 'Où en est le dossier de visa de %s ?');
@@ -109,6 +126,7 @@ final class OutilsBureau
             new Outil('traduire', 'Traduire un texte', 'Traduit un texte entre le français et l\'allemand.', [], Outil::LECTURE, fn() => self::traduire(), conclut: true),
             new Outil('faire_bilan', 'Faire un bilan', 'Fait le bilan, le rapport ou les statistiques de l\'activité sur une période : candidatures envoyées, réponses, entretiens.',
                 ['periode' => ['description' => 'Période demandée, recopiée telle quelle : décembre, cette semaine, 2026…'], 'candidat' => ['description' => 'Seulement si le bilan concerne un seul candidat']], Outil::LECTURE, self::bilan(...), conclut: true),
+            new Outil('expliquer_aide', 'Expliquer ce que je sais faire', '', [], Outil::LECTURE, fn() => self::aide(), interne: true, conclut: true),
             new Outil('lister_taches', 'Lister ce qui est à faire', "Dit ce que l'utilisateur doit faire aujourd'hui : réponses à traiter, documents manquants, pièces périmées.", [], Outil::LECTURE, fn() => self::aFaire(), conclut: true),
         ];
     }

@@ -32,6 +32,13 @@ final class BureauRoutesTest extends TestCase
         $this->assertSame(400, self::$a->appel('anna', 'POST', '/agent/messages', ['texte' => str_repeat('a', 4001)])[0]);
         $this->dire('Traduis en allemand : ' . str_repeat('Une phrase courte. ', 300));
     }
+    public function testAideSansModele(): void
+    {
+        file_put_contents(self::$a->journalOllama, '');
+        foreach (['Que sais-tu faire ?', "Qu'est-ce que tu peux faire"] as $x) $this->assertStringStartsWith('Je peux chercher un candidat', $this->dire($x)['texte']);
+        $this->assertStringNotContainsString('/api/chat', file_get_contents(self::$a->journalOllama));
+        $this->assertStringNotContainsString('expliquer_aide', json_encode(self::$a->appel('admin', 'GET', '/agent/outils')[1] ?? []));
+    }
     public function testBilanEtPdf(): void
     {
         $m = $this->dire('Fais le bilan de décembre 2026');
