@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/stockage.php';
 
-define('RACINE', dirname(__DIR__, 2));
+if (!defined('RACINE')) define('RACINE', dirname(__DIR__, 2)); // redéfini par les tests
 
 function chargerEnv(string $fichier): array
 {

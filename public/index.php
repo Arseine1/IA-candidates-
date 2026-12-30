@@ -26,6 +26,17 @@ if ($origine && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     }
 }
 
+// Certificat du serveur en ligne refusé : l'écran affiche la raison. Les autres erreurs imprévues gardent
+// le comportement habituel (réponse 500 vide, détail dans le journal).
+set_exception_handler(function (Throwable $e) {
+    error_log('Uncaught ' . $e);
+    http_response_code(500);
+    if (!$e instanceof ErreurCertificat) return;
+    http_response_code(503);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['erreur' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+});
+
 require __DIR__ . '/../app/routes.php';
 
 // Filet de sécurité : SEULEMENT pour le serveur de développement intégré de PHP (php -S), qui

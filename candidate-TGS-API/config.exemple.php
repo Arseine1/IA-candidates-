@@ -9,3 +9,7 @@ define('DB_MOT_DE_PASSE', 'A_REMPLIR');
 
 // Jeton secret propre à cette API (différent de celui de passerelle/) : à mettre dans l'en-tête X-Jeton de chaque appel.
 define('JETON_API', 'A_REMPLIR');
+
+// Refuse les appels en http:// (non chiffrés). À passer à true seulement quand TOUS les postes utilisent
+// la version 2.4 ou plus récente : les versions précédentes appellent encore en http://.
+define('EXIGER_HTTPS', false);

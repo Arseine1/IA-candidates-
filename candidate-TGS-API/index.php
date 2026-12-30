@@ -33,6 +33,16 @@ register_shutdown_function(function () {
 require __DIR__ . '/config.php';
 require __DIR__ . '/autoload.php'; // charge Flight.php, Engine.php etc. automatiquement quand besoin
 
+// --- HTTPS obligatoire, une fois tous les postes à jour (réglage EXIGER_HTTPS dans config.php) ---
+// Certains hébergeurs terminent le HTTPS sur un serveur placé devant : ils l'indiquent par X-Forwarded-Proto.
+$enHttps = (($_SERVER['HTTPS'] ?? '') !== '' && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+    || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+if (defined('EXIGER_HTTPS') && EXIGER_HTTPS && !$enHttps) {
+    http_response_code(403);
+    echo json_encode(['erreur' => "Connexion non sécurisée refusée : mettez l'application à jour."], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 // --- Jeton secret obligatoire sur CHAQUE appel (en-tête HTTP X-Jeton) ---
 $jeton = $_SERVER['HTTP_X_JETON'] ?? '';
 if (!is_string($jeton) || $jeton === '' || !hash_equals(JETON_API, $jeton)) {

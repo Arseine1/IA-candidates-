@@ -18,3 +18,10 @@ presentation/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Tests
+.phpunit.cache/
+.phpunit.result.cache
+
+# Clé privée de signature des mises à jour : ne doit jamais être publiée
+*privee*.pem

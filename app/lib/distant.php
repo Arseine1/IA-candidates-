@@ -6,7 +6,9 @@
 // données JSON passent par ici.
 declare(strict_types=1);
 
-const URL_PASSERELLE_DISTANTE = 'http://candidate-ai.linkzumpflegetalent.de/';
+require_once __DIR__ . '/ConnexionSure.php';
+
+if (!defined('URL_PASSERELLE_DISTANTE')) define('URL_PASSERELLE_DISTANTE', 'https://candidate-ai.linkzumpflegetalent.de/');
 // La clé d'accès à la base en ligne n'est pas écrite ici : elle est dans app/lib/secrets.php,
 // un fichier propre à chaque installation qui ne part jamais sur GitHub (modèle : secrets.exemple.php).
 if (is_file(__DIR__ . '/secrets.php')) require_once __DIR__ . '/secrets.php';
@@ -40,7 +42,7 @@ function canalDistant()
         $ch = curl_init();
         curl_setopt_array($ch, [
             CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
-            CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TCP_KEEPALIVE => 1, CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TCP_KEEPALIVE => 1,
             CURLOPT_ENCODING => '', // accepte la compression gzip du serveur (décompressée automatiquement)
             CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Jeton: ' . JETON_DISTANT, 'X-Compression: gzip'],
         ]);
@@ -66,13 +68,13 @@ function erreurPassagere($rep, int $statut, $j): bool
 function appelDistant(string $action, array $corps = [], int $essai = 1): array
 {
     $ch = canalDistant();
-    curl_setopt_array($ch, [
-        CURLOPT_URL => URL_PASSERELLE_DISTANTE . "stockage/$action",
+    curl_setopt_array($ch, optionsConnexionSure(URL_PASSERELLE_DISTANTE . "stockage/$action") + [
         CURLOPT_POSTFIELDS => json_encode($corps),
     ]);
     $rep = curl_exec($ch);
     $statut = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $erreur = curl_error($ch);
+    if (erreurCertificat(curl_errno($ch))) throw new ErreurCertificat(MESSAGE_CERTIFICAT);
     // Réponse compressée dont l'indication s'est perdue en route : on la décompresse nous-mêmes.
     if (is_string($rep) && str_starts_with($rep, "\x1f\x8b")) { $dec = @gzdecode($rep); if ($dec !== false) $rep = $dec; }
     $j = $rep === false ? null : json_decode($rep, true);
@@ -152,14 +154,14 @@ function ecrireJsonDistant(string $cle, $donnees): void
 function appelFichierDistant(string $action, array $corps = [], int $delai = 90, int $essai = 1): array
 {
     $ch = canalDistant();
-    curl_setopt_array($ch, [
-        CURLOPT_URL => URL_PASSERELLE_DISTANTE . "fichiers/$action",
+    curl_setopt_array($ch, optionsConnexionSure(URL_PASSERELLE_DISTANTE . "fichiers/$action") + [
         CURLOPT_POSTFIELDS => json_encode($corps),
         CURLOPT_TIMEOUT => $delai,
     ]);
     $rep = curl_exec($ch);
     $statut = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $erreur = curl_error($ch);
+    if (erreurCertificat(curl_errno($ch))) throw new ErreurCertificat(MESSAGE_CERTIFICAT);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30); // remis au délai normal pour les appels suivants (données JSON)
     $j = $rep === false ? null : json_decode($rep, true);
     if ($rep === false || !is_array($j) || $statut >= 300) {
