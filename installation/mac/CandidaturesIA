@@ -1,0 +1,97 @@
+#!/bin/bash
+# Lanceur de la version d'essai pour Mac. Installe l'application dans la bibliothèque de l'utilisateur, démarre
+# Ollama, le serveur local et la tâche de fond, puis ouvre le navigateur. « arreter » : arrête tout.
+# Écrit pour le bash 3.2 livré avec macOS.
+NOM="Candidatures IA (essai)"
+BASE="${CANDIDATURES_BASE:-$HOME/Library/Application Support/Candidatures IA Essai}"
+APP="$BASE/application"
+PHP="$BASE/php/php"
+JOURNAL="$BASE/journal.txt"
+OLLAMA="http://127.0.0.1:11434"
+
+arreter() { pkill -f "$PHP .*$APP/" 2>/dev/null; return 0; }
+if [ "$1" = "arreter" ]; then sleep 1; arreter; exit 0; fi
+
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+BUILD="$(cat "$RES/build.txt")"
+
+message() { # texte, boutons « A », « B » (le dernier par défaut) ; affiche le bouton choisi
+  osascript - "$1" "$NOM" "$2" "$3" <<'FIN' 2>/dev/null
+on run a
+  set b to {item 3 of a}
+  if (count of a) > 3 and item 4 of a is not "" then set b to b & {item 4 of a}
+  return button returned of (display dialog (item 1 of a) with title (item 2 of a) buttons b default button (count of b))
+end run
+FIN
+}
+echec() { message "$1
+
+Détails : $JOURNAL" "Fermer" "" >/dev/null; exit 1; }
+repond() { curl -s --noproxy '*' --max-time 5 "http://127.0.0.1:$1/api/version" | grep -q '"essai":true'; }
+ollama_repond() { curl -s --noproxy '*' --max-time 3 "$OLLAMA/api/version" >/dev/null; }
+
+mkdir -p "$BASE/php" || exit 1
+chmod 700 "$BASE"
+PORT="$(cat "$BASE/port" 2>/dev/null)"
+
+# Déjà ouverte ?
+if [ -n "$PORT" ] && repond "$PORT"; then
+  if [ "$(cat "$BASE/build.txt" 2>/dev/null)" = "$BUILD" ]; then
+    case "$(message "Candidatures IA est déjà ouverte." "Arrêter" "Ouvrir")" in
+      "Arrêter") arreter ;;
+      "Ouvrir") open "http://127.0.0.1:$PORT/" ;;
+    esac
+    exit 0
+  fi
+  arreter; sleep 1
+fi
+
+# Installation ou nouvelle version : data/ et candidats/ ne sont pas dans l'application livrée, donc jamais touchés.
+if [ "$(cat "$BASE/build.txt" 2>/dev/null)" != "$BUILD" ]; then
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then PUCE=arm64; else PUCE=x64; fi
+  ditto --noqtn "$RES/php-$PUCE" "$PHP" && ditto --noqtn "$RES/application" "$APP" && ditto --noqtn "$0" "$BASE/lanceur.sh" \
+    || echec "L'installation n'a pas pu se terminer. Vérifiez l'espace disponible sur le disque."
+  chmod +x "$PHP"
+  cat > "$BASE/php/php.ini" <<FIN
+memory_limit = 512M
+post_max_size = 64M
+upload_max_filesize = 64M
+max_execution_time = 300
+display_errors = Off
+log_errors = On
+error_log = "$JOURNAL"
+openssl.cafile = "$APP/app/lib/cacert.pem"
+curl.cainfo = "$APP/app/lib/cacert.pem"
+FIN
+  echo "$BUILD" > "$BASE/build.txt"
+fi
+
+export PHPRC="$BASE/php"
+export PHP_CLI_SERVER_WORKERS=4
+export CANDIDATURES_LANCEUR="$BASE/lanceur.sh"
+"$PHP" "$APP/cli/preparer-essai.php" >> "$JOURNAL" 2>&1 || echec "Les données d'essai n'ont pas pu être préparées."
+
+# Ollama (l'IA locale)
+if ! ollama_repond; then
+  export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+  if [ -d "/Applications/Ollama.app" ] || [ -d "$HOME/Applications/Ollama.app" ]; then open -g -a Ollama
+  elif command -v ollama >/dev/null; then nohup ollama serve >/dev/null 2>&1 &
+  elif [ "$(message "L'assistant a besoin d'Ollama, l'IA gratuite qui fonctionne sur votre Mac. Vous pouvez l'installer maintenant, ou découvrir d'abord l'application sans IA." "Télécharger Ollama" "Continuer sans IA")" = "Télécharger Ollama" ]; then
+    open "https://ollama.com/download/mac"
+  fi
+fi
+
+# Serveur local, sur la première adresse libre
+for PORT in 8765 8766 8767 8768 8769 ""; do
+  [ -z "$PORT" ] && echec "Aucune adresse locale libre entre 8765 et 8769."
+  nc -z 127.0.0.1 "$PORT" >/dev/null 2>&1 || break
+done
+echo "$PORT" > "$BASE/port"
+nohup "$PHP" -S "127.0.0.1:$PORT" -t "$APP/public" "$APP/public/router.php" >/dev/null 2>>"$JOURNAL" </dev/null &
+nohup "$PHP" "$APP/cli/boucle.php" >/dev/null 2>>"$JOURNAL" </dev/null &
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  if repond "$PORT"; then open "http://127.0.0.1:$PORT/"; exit 0; fi
+  sleep 1
+done
+arreter
+echec "L'application n'a pas démarré."

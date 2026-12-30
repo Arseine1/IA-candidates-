@@ -133,6 +133,11 @@ function expedier(\PHPMailer\PHPMailer\PHPMailer $mail, array $candidat, array $
         if (isset($p['contenu'])) $mail->addStringAttachment($p['contenu'], $p['nom']);
         else $mail->addAttachment($p['chemin'], $p['nom']);
     }
+    if (essaiLocal()) {
+        if (!$mail->preSend()) throw new Exception($mail->ErrorInfo);
+        BaseLocale::deposerEmail($mail->getSentMIMEMessage(), $destinataire);
+        return (string)$mail->getLastMessageID();
+    }
     if (!$mail->send()) throw new Exception($mail->ErrorInfo);
     return (string)$mail->getLastMessageID();
 }

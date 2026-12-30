@@ -822,3 +822,6 @@ details.avance summary { font-size: .93rem; }
 /* Laisse la place de la cloche (en haut à droite) aux lignes de titre qui ont des boutons à droite */
 .titre-ligne, .feuille-tete, .barre-liste, .pilote-tete { padding-right: 60px; }
 @media (max-width: 900px) { .cloche-zone { top: 10px; right: 70px; } }
+
+/* Version d'essai */
+.bandeau-essai { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 90; pointer-events: none; padding: 6px 14px; border-radius: 6px; background: #7a4a00; color: #fff; font-size: .82rem; white-space: nowrap; max-width: 96vw; overflow: hidden; text-overflow: ellipsis; }

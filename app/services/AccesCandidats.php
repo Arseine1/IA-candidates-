@@ -101,6 +101,7 @@ function transportCandidat(string $id): \PHPMailer\PHPMailer\PHPMailer
 function verifierAccesCandidat(string $id): array
 {
     $mail = transportCandidat($id);
+    if (essaiLocal()) return ['ok' => true, 'email' => lireAcces($id)['email']]; // version d'essai : aucune connexion
     try {
         if (!$mail->smtpConnect()) throw new ErreurAcces('Connexion refusée : vérifiez les identifiants.', 400);
         $mail->smtpClose();

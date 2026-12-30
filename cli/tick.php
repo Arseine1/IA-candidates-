@@ -7,20 +7,20 @@
 //  3. On synchronise l'espace documents en ligne si la copie automatique est active et que rien n'y touche.
 declare(strict_types=1);
 
-require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../app/lib/stockage.php';
-require __DIR__ . '/../app/lib/config.php';
-require __DIR__ . '/../app/services/AccesCandidats.php';
-require __DIR__ . '/../app/services/Extraction.php';
-require __DIR__ . '/../app/services/ImagePdf.php';
-require __DIR__ . '/../app/services/Cliniques.php';
-require __DIR__ . '/../app/services/Candidats.php';
-require __DIR__ . '/../app/services/Ia.php';
-require __DIR__ . '/../app/services/LettrePdf.php';
-require __DIR__ . '/../app/services/Envoi.php';
-require __DIR__ . '/../app/services/Phases.php';
-require __DIR__ . '/../app/services/Reponses.php';
-require __DIR__ . '/../app/services/Espace.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../app/lib/stockage.php';
+require_once __DIR__ . '/../app/lib/config.php';
+require_once __DIR__ . '/../app/services/AccesCandidats.php';
+require_once __DIR__ . '/../app/services/Extraction.php';
+require_once __DIR__ . '/../app/services/ImagePdf.php';
+require_once __DIR__ . '/../app/services/Cliniques.php';
+require_once __DIR__ . '/../app/services/Candidats.php';
+require_once __DIR__ . '/../app/services/Ia.php';
+require_once __DIR__ . '/../app/services/LettrePdf.php';
+require_once __DIR__ . '/../app/services/Envoi.php';
+require_once __DIR__ . '/../app/services/Phases.php';
+require_once __DIR__ . '/../app/services/Reponses.php';
+require_once __DIR__ . '/../app/services/Espace.php';
 
 global $config;
 

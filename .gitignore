@@ -8,6 +8,9 @@ candidate-TGS-API/config.php
 candidats/
 data/
 
+# Applications fabriquées
+sortie-installation/
+
 # Dépendances Composer (recréées par « composer install »)
 vendor/
 

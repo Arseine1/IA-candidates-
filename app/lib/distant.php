@@ -12,6 +12,8 @@ if (!defined('URL_PASSERELLE_DISTANTE')) define('URL_PASSERELLE_DISTANTE', 'http
 // La clé d'accès à la base en ligne n'est pas écrite ici : elle est dans app/lib/secrets.php,
 // un fichier propre à chaque installation qui ne part jamais sur GitHub (modèle : secrets.exemple.php).
 if (is_file(__DIR__ . '/secrets.php')) require_once __DIR__ . '/secrets.php';
+require_once __DIR__ . '/BaseLocale.php';
+require_once __DIR__ . '/XmlWriterSecours.php';
 if (!defined('JETON_DISTANT')) define('JETON_DISTANT', (string)(getenv('JETON_DISTANT') ?: ''));
 
 // Fichiers centralisés sur la base en ligne (chemin relatif à data/, sans "data/").
@@ -67,6 +69,7 @@ function erreurPassagere($rep, int $statut, $j): bool
 
 function appelDistant(string $action, array $corps = [], int $essai = 1): array
 {
+    if (essaiLocal()) return BaseLocale::appel('stockage', $action, $corps);
     $ch = canalDistant();
     curl_setopt_array($ch, optionsConnexionSure(URL_PASSERELLE_DISTANTE . "stockage/$action") + [
         CURLOPT_POSTFIELDS => json_encode($corps),
@@ -153,6 +156,7 @@ function ecrireJsonDistant(string $cle, $donnees): void
 // Google Drive. Même canal HTTP que ci-dessus, mais avec un délai plus long (fichiers plus lourds).
 function appelFichierDistant(string $action, array $corps = [], int $delai = 90, int $essai = 1): array
 {
+    if (essaiLocal()) return BaseLocale::appel('fichiers', $action, $corps);
     $ch = canalDistant();
     curl_setopt_array($ch, optionsConnexionSure(URL_PASSERELLE_DISTANTE . "fichiers/$action") + [
         CURLOPT_POSTFIELDS => json_encode($corps),

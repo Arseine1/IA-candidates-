@@ -525,6 +525,9 @@ Flight::route('POST /api/arreter', function () {
     // Pas de processus serveur permanent à arrêter ici (contrairement à Node) : on lance juste une
     // dernière synchronisation de l'espace documents si elle est active, puis on répond.
     try { if (!empty($GLOBALS['config']['espaceAuto'])) lancerSynchronisationEspace(); } catch (Throwable $e) {}
+    // Mac : le lanceur a laissé son adresse, il arrête le serveur juste après cette réponse.
+    $lanceur = (string)getenv('CANDIDATURES_LANCEUR');
+    if ($lanceur !== '' && is_file($lanceur)) lancerProcessusDetache(['/bin/bash', $lanceur, 'arreter']);
     Flight::json(['ok' => true]);
 });
 
@@ -535,7 +538,7 @@ require_once __DIR__ . '/agent/routes.php';
 // ---------- Mise à jour de l'application (bouton accessible à tous les comptes, pas réservé à l'admin) ----------
 require_once __DIR__ . '/services/MiseAJour.php';
 Flight::route('GET /api/version', function () {
-    Flight::json(versionApplication());
+    Flight::json(versionApplication() + ['essai' => essaiLocal()]);
 });
 Flight::route('POST /api/mise-a-jour', function () {
     verifierAcces('/mise-a-jour');

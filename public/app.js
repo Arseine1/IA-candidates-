@@ -2183,8 +2183,12 @@ $('#btn-charger-ia').addEventListener('click', async (e) => {
 // Version du logiciel installée sur ce poste (affichée sous le bouton de mise à jour).
 let versionApp = null;
 const texteVersion = (v) => `Version ${v.version}${v.date ? ` · ${new Date(`${v.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`;
+function signalerEssai() {
+  document.body.insertAdjacentHTML('beforeend', '<div class="bandeau-essai">Version d\'essai : données sur cet ordinateur, aucun e-mail envoyé</div>');
+  $('#btn-maj').hidden = true;
+}
 async function afficherVersion() {
-  try { versionApp = await (await fetch('/api/version')).json(); $('#version-app').textContent = texteVersion(versionApp); } catch { /* sans gravité */ }
+  try { versionApp = await (await fetch('/api/version')).json(); $('#version-app').textContent = texteVersion(versionApp); if (versionApp.essai) signalerEssai(); } catch { /* sans gravité */ }
 }
 afficherVersion();
 
@@ -2230,7 +2234,7 @@ $('#btn-quitter').addEventListener('click', async () => {
       rep = await fetch('/api/arreter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ forcer: true }) });
     }
     if (!rep.ok) throw new Error('L\'arrêt a échoué.');
-    document.body.insertAdjacentHTML('beforeend', '<div class="ecran-arret"><h2>L\'application est arrêtée</h2><p>Vous pouvez fermer cette fenêtre. Pour reprendre, double-cliquez sur l\'icône « Candidatures IA » du Bureau.</p></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div class="ecran-arret"><h2>L\'application est arrêtée</h2><p>Vous pouvez fermer cette fenêtre. Pour reprendre, ouvrez de nouveau « Candidatures IA ».</p></div>');
     setTimeout(() => window.close(), 1200);
   } catch (e) { echec(e); }
 });

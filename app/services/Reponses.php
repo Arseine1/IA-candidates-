@@ -211,6 +211,8 @@ function decoderCorpsMime(string $corps, $partie): string
 function verifierBoite(): array
 {
     global $config;
+    if (essaiLocal()) return ['lus' => 0, 'nouvelles' => 0, 'adressesInvalides' => 0, 'message' => "Version d'essai : les boîtes mail ne sont pas lues. Vous pouvez saisir une réponse à la main."];
+    if (!function_exists('imap_open')) throw new Exception("La lecture des boîtes mail n'est pas disponible sur cet ordinateur (extension « imap » absente).");
     $envoyes = array_values(array_filter(lireEnvois(), fn($e) => $e['statut'] === 'envoye' && $e['mode'] === 'smtp'));
     $parCandidat = [];
     foreach ($envoyes as $e) $parCandidat[$e['candidat']][] = $e;

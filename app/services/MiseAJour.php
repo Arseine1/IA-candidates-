@@ -22,6 +22,7 @@ function versionApplication(?string $racine = null): array
 
 function mettreAJourApplication(): array
 {
+    if (function_exists('essaiLocal') && essaiLocal()) throw new RuntimeException("La version d'essai ne se met pas à jour toute seule : installez le nouveau fichier.");
     set_time_limit(0);
     $racine = realpath(__DIR__ . '/../../');
     if (!$racine) throw new RuntimeException("Dossier de l'application introuvable.");
