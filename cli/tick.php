@@ -24,6 +24,12 @@ require __DIR__ . '/../app/services/Espace.php';
 
 global $config;
 
+// 0) Assistant : reprend une demande laissée en plan par un arrêt brutal.
+try {
+    require_once __DIR__ . '/../app/agent/amorce.php';
+    reprendreAgentSiBesoin();
+} catch (Throwable $e) { /* ne doit jamais empêcher les phases et la synchronisation */ }
+
 // 1) Phase bloquée : "phase-courante.json" pointe sur une phase en_cours, mais sans jeton de progression
 //    récent (aucune écriture au journal depuis plus de 5 minutes) -> le processus détaché est mort.
 $idCourante = phaseEnCours();

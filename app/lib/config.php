@@ -51,6 +51,8 @@ $config = [
     'iaModele' => env('IA_MODELE', 'llama3.1:8b'),
     'iaModeleSecours' => env('IA_MODELE_SECOURS', ''),
     'iaModeleReponses' => env('IA_MODELE_REPONSES', ''),
+    'iaModeleAgent' => '', // assistant : vide = le même modèle que les lettres
+    'agentOutilsDesactives' => [], // outils de l'assistant coupés par l'administrateur
     'iaTemperature' => (float)nombreEnv('IA_TEMPERATURE', 0.4),
     'iaDelaiSecondes' => (int)nombreEnv('IA_DELAI_SECONDES', 900), // IA locale sur processeur : ~6-7 min par lettre
 
@@ -77,7 +79,7 @@ $config['messagerie'] = preg_match('/gmail\.com$/i', $config['smtpHote']) ? 'gma
 
 const SECRETS = ['smtpMotDePasse'];
 const CLES = [
-    'iaUrl', 'iaModele', 'iaModeleSecours', 'iaModeleReponses', 'iaTemperature', 'iaDelaiSecondes',
+    'iaUrl', 'iaModele', 'iaModeleSecours', 'iaModeleReponses', 'iaModeleAgent', 'agentOutilsDesactives', 'iaTemperature', 'iaDelaiSecondes',
     'modeEnvoi', 'messagerie', 'smtpHote', 'smtpPort', 'smtpSecurise', 'smtpUtilisateur', 'smtpMotDePasse',
     'expediteurNom', 'expediteurEmail', 'repondreAuCandidat', 'imapHote', 'imapPort',
     'pauseSecondes', 'limiteJour', 'verifMinutes', 'dossierCandidats', 'espaceAuto',
@@ -92,7 +94,7 @@ function fichierReglages(): string
 // Réglages communs à tous les postes (base en ligne) : ce que l'administrateur règle sur une machine
 // s'applique partout. Les autres (adresse de l'IA locale, dossier des candidats...) restent propres au poste.
 const CLES_PARTAGEES = [
-    'iaModele', 'iaModeleSecours', 'iaModeleReponses', 'iaTemperature', 'iaDelaiSecondes',
+    'iaModele', 'iaModeleSecours', 'iaModeleReponses', 'iaModeleAgent', 'agentOutilsDesactives', 'iaTemperature', 'iaDelaiSecondes',
     'pauseSecondes', 'limiteJour', 'verifMinutes', 'espaceAuto',
 ];
 function fichierReglagesPartages(): string { global $config; return $config['dossierData'] . '/reglages-partages.json'; }
@@ -174,6 +176,8 @@ function enregistrerReglages(array $patch = []): array
     $n['iaModele'] = mb_substr(trim((string)($n['iaModele'] ?? '')), 0, 120);
     $n['iaModeleSecours'] = mb_substr(trim((string)($n['iaModeleSecours'] ?? '')), 0, 120);
     $n['iaModeleReponses'] = mb_substr(trim((string)($n['iaModeleReponses'] ?? '')), 0, 120);
+    $n['iaModeleAgent'] = mb_substr(trim((string)($n['iaModeleAgent'] ?? '')), 0, 120);
+    $n['agentOutilsDesactives'] = array_values(array_unique(array_filter((array)($n['agentOutilsDesactives'] ?? []), fn($o) => is_string($o) && preg_match('/^[a-z_]{1,60}$/', $o))));
     if ($n['iaModele'] === '') throw new ErreurReglage("Choisissez le modèle d'IA qui écrit les lettres.");
     $t = $n['iaTemperature'] ?? null;
     if (!is_numeric($t) || $t < 0 || $t > 1) throw new ErreurReglage('Style de rédaction : valeur non valide.');
