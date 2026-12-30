@@ -66,10 +66,11 @@ final class Memoire
     }
 
     // ---------- Tâches ----------
-    public function creerTache(array $conversation, array $utilisateur, string $demande): array
+    public function creerTache(array $conversation, array $utilisateur, string $demande, array $appels = []): array
     {
         $t = ['id' => bin2hex(random_bytes(12)), 'ordre' => microtime(true), 'conversation' => $conversation['id'], 'utilisateur' => $utilisateur['id'], 'utilisateurNom' => $utilisateur['nom'],
             'etat' => 'en_attente', 'demande' => $demande, 'creee' => self::maintenant(), 'fin' => null, 'info' => '', 'dialogue' => [], 'file' => [],
+            'appels' => $appels, 'direct' => (bool)$appels, // appels préparés par l'écran, sans passer par le modèle
             'scenario' => null, 'etapes' => [], 'accord' => null, 'action' => null, 'tours' => 0, 'corrections' => 0, 'erreur' => null];
         $this->verrouille(function () use ($t, $conversation) {
             foreach ($this->tout('taches', false) as $x) {

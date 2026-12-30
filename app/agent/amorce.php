@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 require_once __DIR__ . '/../lib/stockage.php';
 require_once __DIR__ . '/../lib/config.php';
 require_once __DIR__ . '/OutilsCandidats.php';
+require_once __DIR__ . '/OutilsDocuments.php';
 require_once __DIR__ . '/Orchestrateur.php';
 
 function dossierAgent(): string { return $GLOBALS['config']['dossierData'] . '/agent'; }
@@ -13,7 +14,7 @@ function memoireAgent(): Memoire { static $m = []; return $m[dossierAgent()] ??=
 function journalAgent(): Journal { memoireAgent(); return new Journal(dossierAgent() . '/journal.jsonl'); }
 function modeleAgent(): string { return $GLOBALS['config']['iaModeleAgent'] ?: $GLOBALS['config']['iaModele']; }
 function clientOllamaAgent(): ClientOllama { return new ClientOllama(preg_replace('#/api/.*$#', '', $GLOBALS['config']['iaUrl'] ?: URL_IA_LOCALE), delaiSecondesIa()); }
-function registreAgent(): RegistreOutils { return (new RegistreOutils())->ajouter(...OutilsCandidats::outils()); }
+function registreAgent(): RegistreOutils { return (new RegistreOutils())->ajouter(...OutilsCandidats::outils(), ...OutilsDocuments::outils()); }
 
 function orchestrateurAgent(): Orchestrateur
 {

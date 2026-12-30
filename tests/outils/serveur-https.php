@@ -30,6 +30,21 @@ while (true) {
         });
         unset($base);
     }
+    // Pannes simulées : chaque ligne de ce fichier est un début de chemin qui répond par une erreur 500.
+    $panne = isset($reponses['__pannes']) && array_filter(file($reponses['__pannes'], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], fn($p) => str_starts_with($chemin, $p));
+    if (isset($reponses['__drive'])) { require_once __DIR__ . '/faux-drive.php'; if ($r = fauxDrive($reponses['__drive'], explode(' ', $tete)[0], $chemin, $tete, $recu)) [$statut, $entetes, $corps] = $r; }
+    if (isset($reponses['__stockage']) && str_starts_with($chemin, '/fichiers/')) {
+        static $fichiers = [];
+        $d = json_decode($recu, true) ?? [];
+        [$statut, $entetes] = [200, []];
+        $corps = json_encode(match ($chemin) {
+            '/fichiers/televerser' => ['ok' => true, 'md5' => md5($fichiers[$d['chemin']] = base64_decode($d['contenu']))],
+            '/fichiers/telecharger' => ['existe' => isset($fichiers[$d['chemin']]), 'contenu' => base64_encode($fichiers[$d['chemin']] ?? '')],
+            '/fichiers/liste' => ['fichiers' => array_map(fn($c) => ['md5' => md5($c), 'maj' => gmdate('c')], $fichiers) ?: new stdClass()],
+            default => ['ok' => true],
+        });
+    }
+    if ($panne) [$statut, $corps] = [500, 'panne'];
     if (str_starts_with($corps, 'fichier:')) $corps = file_get_contents(substr($corps, 8));
     fwrite($c, "HTTP/1.1 $statut X\r\nContent-Length: " . strlen($corps) . "\r\nConnection: close\r\n" . implode('', array_map(fn($h) => "$h\r\n", $entetes)) . "\r\n$corps");
     fclose($c);

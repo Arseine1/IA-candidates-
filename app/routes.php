@@ -62,7 +62,7 @@ Flight::route('POST /api/auth/deconnexion', function () {
 });
 
 // ---------- Garde globale : connexion requise pour tout /api sauf /auth/* ----------
-const RESERVE_ADMIN = ['/reglages', '/espace', '/tester', '/ia/modeles', '/utilisateurs', '/agent/reglages', '/agent/modeles'];
+const RESERVE_ADMIN = ['/reglages', '/espace', '/tester', '/ia/modeles', '/utilisateurs', '/agent/reglages', '/agent/modeles', '/drive'];
 
 function arreterAvecJson(int $code, array $donnees): never
 {
@@ -529,6 +529,7 @@ Flight::route('POST /api/arreter', function () {
 });
 
 // ---------- Assistant ----------
+require_once __DIR__ . '/documents/routes.php';
 require_once __DIR__ . '/agent/routes.php';
 
 // ---------- Mise à jour de l'application (bouton accessible à tous les comptes, pas réservé à l'admin) ----------

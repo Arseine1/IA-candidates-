@@ -377,6 +377,9 @@ function supprimerCandidatService(string $id): array
         @unlink(fichierRedaction($id));
     }
     supprimerAcces($id);
+    // Un futur candidat du même nom ne doit pas hériter de cette signature.
+    $signature = $config['dossierData'] . "/signatures/$id.json";
+    if (lireJson($signature, null) !== null) ecrireJson($signature, null);
     $metas = lireMetaCandidats();
     unset($metas[$id]);
     ecrireMetaCandidats($metas);

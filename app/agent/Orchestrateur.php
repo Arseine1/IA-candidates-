@@ -58,6 +58,19 @@ final class Orchestrateur
         });
     }
 
+    // L'utilisateur corrige ce qu'on lui propose : l'accord en attente est remplacé par un nouvel appel.
+    public function remplacer(string $id, string $accordId, array $appel): void
+    {
+        $this->memoire->modifierTache($id, function (&$t) use ($accordId, $appel) {
+            if ($t['etat'] !== 'a_valider' || ($t['accord']['id'] ?? null) !== $accordId || $t['accord']['etat'] !== 'demande') throw new ErreurAgent('Cette demande a déjà reçu une réponse.', 409);
+            $t['accord'] = null;
+            $t['blocs'] = [];
+            $t['appels'][0] = $appel;
+            $t['direct'] = true;
+            $t['etat'] = 'en_attente';
+        });
+    }
+
     // Une étape. Renvoie la tâche à jour, ou null quand il n'y a plus rien à faire maintenant.
     private function avancer(array $t): ?array
     {
@@ -134,7 +147,7 @@ final class Orchestrateur
     {
         ['nom' => $nom, 'arguments' => $args] = $t['appels'][0];
         $o = $this->outils->trouver($nom);
-        if (!$o || $o instanceof Outil && $o->interne) return $this->corriger($t, $nom, "l'outil « $nom » n'existe pas. Si aucun outil ne convient, réponds par une phrase.");
+        if (!$o || $o instanceof Outil && $o->interne && empty($t['direct'])) return $this->corriger($t, $nom, "l'outil « $nom » n'existe pas. Si aucun outil ne convient, réponds par une phrase.");
         try { $args = RegistreOutils::valider($o, $args); } catch (ErreurParametres $e) { return $this->corriger($t, $nom, $e->getMessage()); }
         $decision = $this->permissions->decision($o);
         if ($decision === Outil::INTERDIT) return $this->corriger($t, $nom, "l'outil « $nom » est désactivé par l'administrateur.");
@@ -162,7 +175,7 @@ final class Orchestrateur
     {
         $this->journal->noter($this->auteur($t), $o->nom, $o->libelle, $r->question ? 'précision demandée' : 'ok', $r->candidat['nom'] ?? null, $ms);
         $t = $this->memoire->modifierTache($t['id'], function (&$t) use ($o, $r, $signature) {
-            array_shift($t['appels']);
+            if (!$r->suite) array_shift($t['appels']); // sinon retiré avec la suite, une fois la réponse connue
             $t['faits'][] = $signature;
             $t['etapes'][] = ['libelle' => $o->libelle, 'etat' => 'ok'];
             $t['blocs'] = array_merge($t['blocs'] ?? [], $r->blocs);
@@ -170,6 +183,7 @@ final class Orchestrateur
             $t['dialogue'][] = ['role' => 'tool', 'tool_name' => $o->nom, 'content' => mb_substr($r->texte, 0, self::CARACTERES_RESULTAT)];
         });
         if ($r->question) return $this->clore($t['id'], 'terminee', $r->texte);
+        if ($r->suite) return $this->demanderAccord($t, $this->outils->trouver($r->suite['outil']), $r->suite['args']);
         // Tous les outils de ce tour écrivent eux-mêmes leur conclusion : inutile de la faire reformuler.
         $textes = [];
         foreach (array_reverse($t['dialogue']) as $m) {
@@ -243,6 +257,7 @@ final class Orchestrateur
         $a = $t['accord'];
         $o = $this->outils->trouver($a['outil']);
         if ($a['etat'] === 'refuse') {
+            if ($o instanceof Outil && $o->annuler) ($o->annuler)($a['args']);
             $this->journal->noter($this->auteur($t), $a['outil'], $a['libelle'], 'refusé');
             $this->memoire->modifierTache($t['id'], function (&$t) use ($a) { $t['accord'] = null; $t['appels'] = []; $t['etapes'][] = ['libelle' => $a['libelle'], 'etat' => 'refuse']; });
             return $this->clore($t['id'], 'terminee', "D'accord, je n'ai rien fait.");

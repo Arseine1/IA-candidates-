@@ -70,6 +70,12 @@ function listerLocauxEspace(): array
         if ($d === '.' || $d === '..' || !is_dir("$dl/$d")) continue;
         foreach (scandir("$dl/$d") as $f) if (str_ends_with(strtolower($f), '.pdf')) $ajouter("candidats/$d/candidatures/$f", "$dl/$d/$f");
     }
+    // Formulaires remplis par l'assistant et rangés dans « demande de visa ».
+    $dv = $config['dossierData'] . '/documents_visa';
+    if (is_dir($dv)) foreach (scandir($dv) as $d) {
+        if ($d === '.' || $d === '..' || !is_dir("$dv/$d")) continue;
+        foreach (scandir("$dv/$d") as $f) if (str_ends_with(strtolower($f), '.pdf')) $ajouter("candidats/$d/demande de visa/$f", "$dv/$d/$f");
+    }
     // Documents déposés sur le candidat (BAC, certificat de langue...) : rangés dans "perso".
     if (is_dir($config['dossierCandidats'])) foreach (scandir($config['dossierCandidats']) as $d) {
         if ($d === '.' || $d === '..' || str_starts_with($d, '.') || !is_dir($config['dossierCandidats'] . "/$d")) continue;
@@ -96,7 +102,8 @@ function cheminLocalEspace(string $rel): ?string
     [, $candidat, $sousDossier, $fichier] = $m2;
     if ($sousDossier === 'candidatures') return $config['dossierData'] . "/lettres-envoyees/$candidat/$fichier";
     if ($sousDossier === 'perso') return $config['dossierCandidats'] . "/$candidat/$fichier";
-    return null; // "demande de visa" : contenu pas encore défini, jamais synchronisé pour l'instant.
+    if ($sousDossier === 'demande de visa') return $config['dossierData'] . "/documents_visa/$candidat/$fichier";
+    return null;
 }
 function ecrireLocalEspace(string $rel, string $contenu): void
 {

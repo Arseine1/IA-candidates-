@@ -30,6 +30,13 @@ try {
     reprendreAgentSiBesoin();
 } catch (Throwable $e) { /* ne doit jamais empêcher les phases et la synchronisation */ }
 
+// 0 bis) Documents remplis : brouillons oubliés effacés, copies Google Drive en attente retentées.
+try {
+    require_once __DIR__ . '/../app/documents/Enregistrement.php';
+    Brouillons::purger();
+    Enregistrement::reprendreCopies();
+} catch (Throwable $e) { /* même règle : retenté au prochain passage */ }
+
 // 1) Phase bloquée : "phase-courante.json" pointe sur une phase en_cours, mais sans jeton de progression
 //    récent (aucune écriture au journal depuis plus de 5 minutes) -> le processus détaché est mort.
 $idCourante = phaseEnCours();

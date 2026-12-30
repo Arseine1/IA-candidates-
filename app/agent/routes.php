@@ -68,6 +68,33 @@ Flight::route('POST /api/agent/taches/@id/accord', function ($id) {
     });
 });
 
+// Informations saisies dans la conversation pour remplir un document. Elles vont droit au service des documents :
+// ni le modèle d'IA ni la conversation ne les reçoivent.
+Flight::route('POST /api/agent/documents', function () {
+    $u = verifierAcces('/agent');
+    repondreDocuments(function () use ($u) {
+        $corps = corpsJson();
+        $m = memoireAgent();
+        $c = $m->lireConversation((string)($corps['conversation'] ?? ''), $u['id']);
+        if (in_array('preparer_document', $GLOBALS['config']['agentOutilsDesactives'], true)) throw new ErreurAgent("Cet outil est désactivé par l'administrateur.", 403);
+        $tache = !empty($corps['tache']) ? $m->lireTache((string)$corps['tache'], $u['id']) : null;
+        $r = preparerDepuisEcran($corps, $u);
+        if (isset($r['manques'])) return $r;
+        $appel = ['nom' => 'continuer_document', 'arguments' => ['brouillon' => $r['brouillon']['id']]];
+        if ($tache) {
+            $ancien = $tache['accord']['args']['brouillon'] ?? '';
+            orchestrateurAgent()->remplacer($tache['id'], (string)($corps['accord'] ?? ''), $appel);
+            if ($ancien !== '') Brouillons::supprimer($ancien);
+        } else {
+            $texte = "J'ai complété les informations pour « {$r['brouillon']['modele']['nom']} ».";
+            $t = $m->creerTache($c, $u, $texte, [$appel]);
+            $m->ajouterMessage($c['id'], ['role' => 'user', 'texte' => $texte, 'tache' => $t['id']]);
+        }
+        lancerAgent();
+        return ['ok' => true];
+    }, 201);
+});
+
 Flight::route('POST /api/agent/taches/@id/arreter', function ($id) {
     $u = verifierAcces('/agent');
     repondreAgent(function () use ($id, $u) {

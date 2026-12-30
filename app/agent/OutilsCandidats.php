@@ -45,7 +45,7 @@ final class OutilsCandidats
     }
 
     // Un seul candidat, ou un Resultat qui pose la question. On ne choisit jamais à la place de l'utilisateur.
-    private static function un(string $texte): array|Resultat
+    public static function un(string $texte, string $phrase = '%s'): array|Resultat
     {
         $liste = listerCandidats();
         $t = self::chercher($texte, $liste);
@@ -53,7 +53,7 @@ final class OutilsCandidats
         $proposes = $t ?: self::ressemblants($texte, $liste);
         if (!$proposes) return new Resultat("Je ne trouve aucun candidat nommé « $texte ». Vérifiez l'orthographe, ou demandez-moi la liste des candidats.", question: true);
         return new Resultat($t ? "Plusieurs candidats correspondent à « $texte ». Lequel ?" : "Je ne trouve pas « $texte ». Pensiez-vous à l'un de ces candidats ?",
-            [['type' => 'choix', 'options' => array_map(fn($c) => $c['nom'], array_slice($proposes, 0, 12))]], question: true);
+            [['type' => 'choix', 'options' => array_map(fn($c) => sprintf($phrase, $c['nom']), array_slice($proposes, 0, 12))]], question: true);
     }
     private static function ref(array $c): array { return ['id' => $c['id'], 'nom' => $c['nom']]; }
     private static function avecCandidat(callable $fn): Closure

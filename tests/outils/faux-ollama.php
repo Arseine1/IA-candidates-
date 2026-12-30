@@ -19,7 +19,9 @@ $t = mb_strtolower($dernier['content']);
 if (str_contains($t, 'lent')) sleep(8);
 if (str_contains($t, 'panne')) { http_response_code(500); return $dire(['error' => 'mémoire insuffisante']); }
 $nom = preg_match('/(mbarga|talompa|ngono marie-claire|ngono marie|ngono|essomba)/', $t, $m) ? $m[1] : '';
+if (preg_match('/remplis « (.+?) »/u', $t, $m)) return $dire(['message' => ['content' => '', 'tool_calls' => [['function' => ['name' => 'preparer_document', 'arguments' => ['candidat' => $nom, 'modele' => $m[1]]]]]], 'done' => true]);
 $outil = match (true) {
+    str_contains($t, 'drive') => 'rechercher_documents_drive',
     str_contains($t, 'lettre') => 'rediger_lettre', str_contains($t, 'manque') => 'verifier_dossier', str_contains($t, 'incomplets') => 'controler_tous_les_dossiers',
     str_contains($t, 'historique') => 'consulter_historique', str_contains($t, 'liste') => 'rechercher_candidat', $nom !== '' => 'consulter_candidat', default => null,
 };

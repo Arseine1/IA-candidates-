@@ -29,7 +29,7 @@ function cleDistante(string $fichierAbsolu): ?string
     if (!str_starts_with($rel, $racine . '/')) return null;
     $rel = substr($rel, strlen($racine) + 1);
     if (in_array($rel, FICHIERS_CENTRALISES, true)) return $rel;
-    if (preg_match('#^redactions/[^/]+\.json$#', $rel)) return $rel;
+    if (preg_match('#^(redactions|signatures)/[^/]+\.json$#', $rel)) return $rel;
     return null;
 }
 

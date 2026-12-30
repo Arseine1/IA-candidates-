@@ -12,6 +12,7 @@ final class Resultat
         public ?array $candidat = null,  // ['id' => ..., 'nom' => ...] : devient le candidat en cours
         public bool $question = false,   // l'utilisateur doit préciser : la tâche s'arrête là
         public array $donnees = [],      // pour la conclusion d'un scénario, jamais montré au modèle
+        public ?array $suite = null,     // ['outil' => ..., 'args' => ...] : action à proposer aussitôt à l'utilisateur
     ) {}
 }
 
@@ -34,6 +35,7 @@ final class Outil
         public Closure $executer,
         public ?Closure $preparer = null,
         public bool $interne = false,    // étape de scénario, invisible pour le modèle
+        public ?Closure $annuler = null, // après un refus : fait le ménage
         public bool $conclut = false,    // son texte est la réponse finale : le modèle ne le reformule pas (il pourrait le déformer)
     ) {
         if ($risque === self::A_VALIDER && !$preparer) throw new LogicException("$nom : une action à valider doit pouvoir être décrite.");
