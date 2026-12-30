@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#0b3b3a">
   <link rel="stylesheet" href="style.css?v=23">
   <link rel="stylesheet" href="assistant.css?v=1">
+  <link rel="stylesheet" href="documents.css?v=1">
 </head>
 <body>
   <div id="chargement-initial" class="chargement-initial">
@@ -137,6 +138,7 @@
       <button data-vue="cliniques" data-sous="ajouter" class="sous-menu">Ajouter une clinique</button>
       <button data-vue="cliniques" data-sous="importer" class="sous-menu">Importer des cliniques</button>
       </div>
+      <button data-vue="modeles">Modèles de documents</button>
       <button data-vue="reglages">Réglages</button>
     </nav>
     <div class="ia-etat-menu">
@@ -341,6 +343,34 @@
       </div>
     </section>
 
+    <!-- Écran : Modèles de documents -->
+    <section id="vue-modeles" class="vue" hidden>
+      <div id="modeles-liste">
+        <h2 class="titre-page">Modèles de documents</h2>
+        <p class="aide">Ajoutez vos formulaires PDF et indiquez une fois ce que contient chaque zone. L'assistant les remplit ensuite pour chaque candidat.</p>
+        <label class="doc-depot" id="modele-depot"><input type="file" id="modele-fichier" accept="application/pdf,.pdf"><b id="modele-depot-texte">Déposez un PDF ici, ou cliquez pour le choisir</b><small class="aide">20 Mo au plus</small></label>
+        <div class="carte" id="modeles-tableau"></div>
+        <div id="modeles-retires"></div>
+      </div>
+      <div id="modele-editeur" hidden>
+        <div class="titre-ligne">
+          <h2 class="titre-page" id="modele-titre"></h2>
+          <div class="boutons"><button type="button" class="secondaire" id="modele-annuler">Annuler</button><button type="button" class="secondaire" id="modele-tester">Tester</button><button type="button" class="principal" id="modele-enregistrer">Enregistrer</button></div>
+        </div>
+        <div class="doc-editeur">
+          <div class="doc-pages" id="modele-pages"></div>
+          <aside class="carte doc-cote">
+            <label class="champ-f" style="margin-top:0"><span>Nom du document</span><input type="text" id="modele-nom" maxlength="80"></label>
+            <label class="champ-f"><span>Une fois rempli, le ranger dans</span><select id="modele-categorie"></select></label>
+            <h3 style="margin-top:16px">Ajouter une zone</h3>
+            <div class="doc-outils"><button type="button" class="mini" data-outil-zone="texte">Texte</button><button type="button" class="mini" data-outil-zone="case">Case à cocher</button><button type="button" class="mini" data-outil-zone="signature">Signature</button></div>
+            <div id="modele-etat"></div>
+            <div id="modele-zone"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- Écran 4 : Réglages -->
     <section id="vue-reglages" class="vue" hidden>
       <div class="titre-ligne">
@@ -351,6 +381,7 @@
       </div>
       <div id="reglages-formulaire"></div>
       <section id="reglages-assistant" class="carte bloc-reglage"></section>
+      <section id="reglages-drive" class="carte bloc-reglage"></section>
       <div class="barre-actions">
         <span id="reglages-etat" class="aide" style="margin-right:auto"></span>
         <button id="reglages-annuler" class="secondaire" hidden>Annuler les modifications</button>
@@ -359,7 +390,8 @@
     </section>
   </main>
   </div>
-  <script src="app.js?v=48"></script>
-  <script src="assistant.js?v=1"></script>
+  <script src="app.js?v=49"></script>
+  <script src="documents.js?v=1"></script>
+  <script src="assistant.js?v=2"></script>
 </body>
 </html>

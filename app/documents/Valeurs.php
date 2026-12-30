@@ -43,7 +43,7 @@ final class Valeurs
         $r = ['zones' => [], 'liste' => [], 'manques' => [], 'alertes' => []];
         foreach ($modele['zones'] as $z) {
             $s = $z['source'];
-            $nom = $libelles[$s] ?? ($z['question'] ?: ($z['nom'] ?: 'Zone'));
+            $nom = $libelles[$s] ?? ['nomComplet' => 'Prénom et nom', 'date' => 'Date du jour'][$s] ?? ($z['question'] ?: ($z['nom'] ?: 'Zone'));
             $z['valeur'] = '';
             $z['coche_oui'] = false;
             if ($s === 'vide') continue;

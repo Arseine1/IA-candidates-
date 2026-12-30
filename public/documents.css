@@ -1,0 +1,64 @@
+/* Modèles de documents, formulaires du candidat, signature (mêmes couleurs que le reste du logiciel) */
+.doc-depot { display: block; border: 2px dashed var(--bord); border-radius: var(--rayon); padding: 34px 20px; text-align: center; cursor: pointer; background: #fff; margin-bottom: 20px; }
+.doc-depot:hover, .doc-depot.survol, .doc-depot:focus-within { border-color: var(--principal); background: #effaf8; }
+.doc-depot.occupe { pointer-events: none; opacity: .6; }
+.doc-depot b { display: block; }
+.doc-depot input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.doc-actions { white-space: nowrap; text-align: right; }
+.doc-actions button + button { margin-left: 6px; }
+#modeles-retires summary { cursor: pointer; color: var(--doux); }
+.doc-editeur { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.doc-cote { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; margin-bottom: 0; }
+.doc-cote h3 { margin: 0; }
+.doc-cote .champ-f, .doc-cote details, .doc-cote .doc-case { margin-top: 12px; }
+.doc-cote input:not([type=checkbox]), .doc-cote select, .doc-cote textarea { width: 100%; }
+.doc-cote summary { cursor: pointer; color: var(--principal-fonce); font-weight: 600; }
+.doc-outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.doc-outils button.actif { background: var(--principal); border-color: var(--principal); color: #fff; }
+.doc-zone-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--bord); padding-top: 14px; margin-top: 14px; }
+.doc-confirmer { margin-top: 14px; padding: 12px; border-radius: 8px; background: #fef0c7; }
+.doc-confirmer p { margin: 0 0 8px; } .doc-confirmer p:last-child { margin: 0; }
+.doc-pages { display: flex; flex-direction: column; gap: 16px; }
+.doc-page { position: relative; background: #fff; box-shadow: 0 1px 6px rgba(16, 24, 40, .18); user-select: none; }
+.doc-page canvas { display: block; width: 100%; height: auto; }
+.trace .doc-page { cursor: crosshair; touch-action: none; }
+.trace .doc-zone { pointer-events: none; }
+.doc-zone { position: absolute; border: 1.5px solid var(--principal); background: rgba(15, 118, 110, .14); border-radius: 2px; cursor: move; touch-action: none; display: flex; align-items: center; }
+.doc-zone span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; line-height: 1; padding: 0 3px; color: var(--principal-fonce); font-weight: 600; }
+.doc-zone.zone-signature { border-color: var(--bleu); background: rgba(37, 99, 235, .12); } .doc-zone.zone-signature span { color: #1e40af; }
+.doc-zone.a-confirmer { border-color: var(--alerte); background: rgba(245, 158, 11, .22); } .doc-zone.a-confirmer span { color: #93370d; }
+.doc-zone.vide-voulue { border-style: dashed; border-color: #98a2b3; background: rgba(152, 162, 179, .12); } .doc-zone.vide-voulue span { color: #475467; font-weight: 400; }
+.doc-zone.choisie, .doc-zone:focus-visible { outline: 2px solid var(--texte); outline-offset: 1px; z-index: 2; }
+.doc-zone [data-coin] { display: none; position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--texte); border: 2px solid #fff; cursor: nwse-resize; }
+.doc-zone.choisie [data-coin] { display: block; }
+.doc-case { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--texte); }
+.doc-case input { width: auto; } .doc-case small { color: var(--doux); }
+.modale-boite .doc-case { margin-top: 14px; flex-wrap: nowrap; }
+.doc-apercu { max-height: 62vh; overflow-y: auto; background: #e9eef2; padding: 14px; border-radius: 8px; }
+.doc-apercu .doc-page { flex: none; width: 100%; max-width: 760px; margin: 0 auto; }
+.doc-bloc { padding: 18px 0; border-bottom: 1px solid var(--bord); } .doc-bloc:last-child { border-bottom: 0; }
+.doc-bloc h3 { margin: 0 0 10px; }
+.doc-ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.doc-ligne select { flex: 0 1 380px; min-width: 0; }
+#f-suite { margin-top: 14px; } #f-infos button { margin-top: 12px; }
+.doc-pret { display: grid; gap: 14px; }
+.doc-saisie { display: grid; gap: 12px; max-width: 520px; margin-top: 10px; justify-items: start; }
+.doc-saisie .champ-f { width: 100%; } .doc-saisie input[type=text] { width: 100%; }
+.doc-valeurs { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.doc-valeurs th, .doc-valeurs td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eef2f5; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.doc-valeurs th, .doc-valeurs small { color: var(--doux); } .doc-valeurs td:nth-child(2) { font-weight: 600; }
+.doc-alertes { margin: 0; padding: 10px 14px 10px 30px; border-radius: 8px; background: #fef0c7; color: #7a2e0e; }
+.sig-photo { max-height: 40vh; overflow: auto; border: 1px solid var(--bord); border-radius: 8px; }
+.sig-photo canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.sig-resultat { max-width: 260px; max-height: 110px; border: 1px solid var(--bord); border-radius: 8px; padding: 8px; background: repeating-conic-gradient(#f1f4f7 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+#sig-reglage { display: grid; gap: 8px; margin-top: 12px; } #sig-reglage p { margin: 0; }
+.doc-guide { margin: 10px 0 16px; padding-left: 22px; display: grid; gap: 8px; }
+.as-msg .doc-apercu, .as-accord .doc-saisie { margin-top: 10px; }
+.as-msg .doc-alertes, .as-msg .doc-valeurs { margin-top: 10px; }
+.as-liens { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+@media (max-width: 1100px) { .doc-editeur { grid-template-columns: minmax(0, 1fr); } .doc-cote { position: static; max-height: none; order: -1; } }
+.modale-contenu .doc-apercu { max-height: none; overflow: visible; }
+.doc-cote .aide, #vue-modeles .aide, .doc-bloc .aide { word-break: normal; overflow-wrap: break-word; }
+.doc-valeurs th { text-transform: none; letter-spacing: 0; font-size: .88rem; }
+.as-valeurs summary { cursor: pointer; padding: 9px 12px; color: var(--doux); }
+@media (max-width: 760px) { .doc-valeurs td:nth-child(3) { display: none; } }

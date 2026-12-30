@@ -2,7 +2,7 @@
 // Page « Assistant » : conversations, suivi des tâches, accords et réglages. Utilise les outils de app.js ($, esc, api, confirmer...).
 (() => {
   const ACTIFS = ['en_attente', 'en_cours', 'a_valider'];
-  const EXEMPLES = ['Quels dossiers sont incomplets ?', 'Montre-moi la liste des candidats', 'Que sais-tu faire ?'];
+  const EXEMPLES = ['Quels dossiers sont incomplets ?', 'Montre-moi la liste des candidats', 'Quels documents peux-tu remplir ?', 'Que sais-tu faire ?'];
   let courante = localStorage.getItem('assistant-conversation') || '';
   let etat = null; // conversation affichée, telle que renvoyée par le serveur
   let minuteur = null;
@@ -13,7 +13,11 @@
   const heure = (iso) => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
   // ---------- Affichage ----------
-  function bloc(b) {
+  // $actif : dernier message, sans tâche en cours (formulaire encore utilisable) ; pour un document : accord demandé.
+  function bloc(b, actif) {
+    if (b.type === 'saisie') return actif ? `<div class="as-bloc-saisie" data-modele="${esc(b.modele)}">${Documents.saisie(b.champs, b.candidat, b.candidatNom, 'Continuer')}</div>` : '';
+    if (b.type === 'liens') return `<div class="as-liens">${b.liens.filter((l) => l.adresse.startsWith('/api/documents/') || Documents.lienDrive(l.adresse)).map((l) => `<a href="${esc(l.adresse)}" target="_blank" rel="noopener">${esc(l.texte)}</a>`).join('')}</div>`;
+    if (b.type === 'document') return `<div class="as-bloc"><div class="as-bloc-titre"><span>${esc(b.titre)}</span></div>${actif ? `${Documents.valeurs(b.liste, b.alertes)}<div class="doc-pages doc-apercu" data-apercu="${esc(b.brouillon)}"></div>` : `<details class="as-valeurs"><summary>Informations écrites dans le document</summary>${Documents.valeurs(b.liste, b.alertes)}</details>`}</div>`;
     if (b.type === 'choix') return `<div class="as-choix">${b.options.map((o) => `<button type="button" class="secondaire" data-dire="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
     const corps = b.type === 'fiche'
       ? `<table><tbody>${b.champs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`
@@ -23,16 +27,18 @@
 
   function dessinerFil() {
     const t = etat?.tache;
-    let html = (etat?.messages || []).map((m) => (m.role === 'user' ? `<div class="as-msg user">${esc(m.texte)}</div>` : `<div class="as-msg"><p class="as-texte">${esc(m.texte)}</p>${(m.blocs || []).map(bloc).join('')}</div>`)).join('');
-    if (t && ACTIFS.includes(t.etat) || t?.etat === 'echouee') html += t.blocs.length ? `<div class="as-msg">${t.blocs.map(bloc).join('')}</div>` : '';
-    if (t?.accord) html += `<div class="as-accord"><p>${esc(t.accord.texte)}</p><div class="boutons"><button type="button" class="principal" data-accord="autoriser">Autoriser</button><button type="button" data-accord="refuser">Refuser</button></div></div>`;
+    const occupe = t && ACTIFS.includes(t.etat);
+    let html = (etat?.messages || []).map((m, i, tous) => (m.role === 'user' ? `<div class="as-msg user">${esc(m.texte)}</div>` : `<div class="as-msg"><p class="as-texte">${esc(m.texte)}</p>${(m.blocs || []).map((b) => bloc(b, !occupe && b.type === 'saisie' && i === tous.length - 1)).join('')}</div>`)).join('');
+    if (t && ACTIFS.includes(t.etat) || t?.etat === 'echouee') html += t.blocs.length ? `<div class="as-msg">${t.blocs.map((b) => bloc(b, !!t.accord)).join('')}</div>` : '';
+    if (t?.accord) html += `<div class="as-accord"><p>${esc(t.accord.texte)}</p><div class="boutons"><button type="button" class="principal" data-accord="autoriser">Autoriser</button>${t.blocs.some((b) => b.type === 'document') ? '<button type="button" id="as-corriger">Corriger</button>' : ''}<button type="button" data-accord="refuser">Refuser</button></div><div id="as-correction"></div></div>`;
     else if (t && ACTIFS.includes(t.etat)) html += `<div class="as-attente"><span class="rond"></span><span>${esc(t.info || 'En attente…')}</span></div>`;
     else if (t?.etat === 'echouee') html += `<div class="erreur-boite">${esc(t.erreur)}<div class="boutons" style="margin-top:10px"><button type="button" class="secondaire" id="as-reessayer">Réessayer</button></div></div>`;
-    if (!html) html = `<div class="as-accueil"><p>Je consulte les dossiers des candidats et je vous dis ce qui manque.</p><div class="as-choix">${EXEMPLES.map((x) => `<button type="button" class="secondaire" data-dire="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+    if (!html) html = `<div class="as-accueil"><p>Je consulte les dossiers des candidats, je vous dis ce qui manque et je remplis vos documents PDF.</p><div class="as-choix">${EXEMPLES.map((x) => `<button type="button" class="secondaire" data-dire="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
     if (html !== rendu) {
       const zone = $('#as-messages');
       const enBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight < 80;
       zone.innerHTML = rendu = html;
+      $$('[data-apercu]', zone).forEach((x) => Documents.apercu(x, `/api/documents/brouillons/${x.dataset.apercu}/pdf`).then(() => t?.accord && allerALaFin(zone)));
       if (enBas || t?.accord) allerALaFin(zone);
     }
     dessinerTache(t);
@@ -116,6 +122,21 @@
     await rafraichir();
   }
 
+  // Informations complétées ou corrigées : elles vont au service des documents, sans passer par l'IA.
+  $('#as-messages').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const t = etat.tache;
+    const corrige = t?.accord && f.closest('#as-correction');
+    const doc = corrige ? t.blocs.find((b) => b.type === 'document') : null;
+    const v = Documents.lireSaisie(f);
+    enAttente(e.submitter, async () => {
+      const r = await api('POST', '/api/agent/documents', { conversation: courante, candidat: f.dataset.candidat, modele: doc ? doc.modele : f.closest('[data-modele]').dataset.modele,
+        reponses: { ...doc?.reponses, ...v.reponses }, garder: v.garder, ...(doc ? { tache: t.id, accord: t.accord.id } : {}) });
+      if (r.manques) { message(`Il manque encore : ${r.manques.map((m) => m.libelle).join(', ')}.`, 'erreur'); return; }
+      await rafraichir();
+    });
+  });
   $('#as-form').addEventListener('submit', (e) => { e.preventDefault(); envoyer($('#as-texte').value); });
   $('#as-texte').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); envoyer(e.target.value); } });
   $('#as-nouvelle').addEventListener('click', async () => { await ouvrir(''); $('#as-texte').focus(); });
@@ -125,6 +146,7 @@
     if (b.dataset.dire) envoyer(b.dataset.dire);
     else if (b.dataset.ouvrir) ouvrir(b.dataset.ouvrir).catch(echec);
     else if (b.dataset.accord) { $$('[data-accord]').forEach((x) => (x.disabled = true)); agir('accord', { accord: etat.tache.accord.id, decision: b.dataset.accord }); }
+    else if (b.id === 'as-corriger') { const d = etat.tache.blocs.find((x) => x.type === 'document'); $('#as-correction').innerHTML = Documents.saisie(Documents.corrigeables(d.liste), d.candidat, '', 'Préparer de nouveau'); $('#as-correction input')?.focus(); allerALaFin($('#as-messages')); }
     else if (b.id === 'as-arreter') { b.disabled = true; agir('arreter'); }
     else if (b.id === 'as-reessayer') { b.disabled = true; agir('reessayer'); }
     else if (b.dataset.supprimer) {

@@ -36,7 +36,7 @@ final class OutilsDocuments
     }
     private static function demander(array $c, array $m, array $manques): Resultat
     {
-        $noms = implode(', ', array_column($manques, 'libelle'));
+        $noms = implode(', ', array_map(fn($m) => rtrim($m['libelle'], ' ?'), $manques));
         return new Resultat("Pour remplir « {$m['nom']} » pour {$c['nom']}, il me manque : $noms.",
             [['type' => 'saisie', 'titre' => $m['nom'], 'candidat' => $c['id'], 'candidatNom' => $c['nom'], 'modele' => $m['id'], 'champs' => $manques]], self::ref($c), question: true);
     }
