@@ -870,7 +870,7 @@ function dessinerDetail(d, st, cl) {
 
   const coordonnees = [['E-mail', fiche?.email], ['Téléphone', fiche?.telephone], ['Adresse', fiche?.adresse], ['Nationalité', fiche?.nationalite], ['Niveau de langue', fiche?.niveauLangue]].filter(([, v]) => v);
 
-  const ongletsDef = [['candidature', 'Candidature'], ['documents', 'Documents'], ['envois', `Envois et réponses${s.envoyes ? ` (${s.envoyes})` : ''}`], ['messagerie', c.accesPret ? 'Messagerie' : 'Messagerie (à configurer)'], ['infos', 'Informations'], ['formulaires', 'Formulaires']];
+  const ongletsDef = [['candidature', 'Candidature'], ['documents', 'Documents'], ['envois', `Envois et réponses${s.envoyes ? ` (${s.envoyes})` : ''}`], ['messagerie', c.accesPret ? 'Messagerie' : 'Messagerie (à configurer)'], ['infos', 'Informations'], ['formulaires', 'Formulaires'], ['visa', 'Visa']];
 
   // ----- Panneau Candidature -----
   const classeMots = nbMots < 200 ? 'court' : nbMots <= 300 ? 'ok' : 'long';
@@ -1007,9 +1007,12 @@ function dessinerDetail(d, st, cl) {
     <div class="panneau-onglet" data-panneau="envois" ${ongletDetail === 'envois' ? '' : 'hidden'}>${panneauEnvois}</div>
     <div class="panneau-onglet" data-panneau="messagerie" ${ongletDetail === 'messagerie' ? '' : 'hidden'}>${panneauMessagerie}</div>
     <div class="panneau-onglet" data-panneau="infos" ${ongletDetail === 'infos' ? '' : 'hidden'}>${panneauInfos}</div>
-    <div class="panneau-onglet" data-panneau="formulaires" ${ongletDetail === 'formulaires' ? '' : 'hidden'}></div>`;
+    <div class="panneau-onglet" data-panneau="formulaires" ${ongletDetail === 'formulaires' ? '' : 'hidden'}></div>
+    <div class="panneau-onglet" data-panneau="visa" ${ongletDetail === 'visa' ? '' : 'hidden'}></div>`;
   const panneauFormulaires = $('[data-panneau="formulaires"]', zone);
   if (ongletDetail === 'formulaires') Documents.onglet(c, panneauFormulaires);
+  const panneauVisa = $('[data-panneau="visa"]', zone);
+  if (ongletDetail === 'visa') Bureau.onglet(c, panneauVisa);
 
   // Les onglets sont tous présents dans la page : changer d'onglet ne perd pas les corrections en cours.
   $$('[data-act]', zone).forEach((b) => b.addEventListener('click', () => actionCandidat(b.dataset.act, b.dataset.id)));
@@ -1039,6 +1042,7 @@ function dessinerDetail(d, st, cl) {
     $$('#onglets-detail button').forEach((x) => x.classList.toggle('actif', x === b));
     $$('.panneau-onglet', zone).forEach((p) => (p.hidden = p.dataset.panneau !== ongletDetail));
     if (ongletDetail === 'formulaires' && !panneauFormulaires.innerHTML) Documents.onglet(c, panneauFormulaires);
+    if (ongletDetail === 'visa' && !panneauVisa.innerHTML) Bureau.onglet(c, panneauVisa);
   });
 
   $$('[data-doc]', zone).forEach((b) => b.addEventListener('click', () => {

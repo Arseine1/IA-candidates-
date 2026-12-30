@@ -27,7 +27,7 @@ final class DossiersFictifs
             'cliniques.json' => [['id' => 'k1', 'nom' => 'Klinik Berlin', 'email' => 'a@klinik.de', 'actif' => true], ['id' => 'k2', 'nom' => 'Klinik Bonn', 'email' => 'b@klinik.de', 'actif' => true]],
             'acces-candidats.json' => ['mbarga-alice' => ['email' => 'alice@gmail.com', 'motDePasse' => self::MOT_DE_PASSE]],
             'envois.json' => [['id' => 'e1', 'candidat' => 'mbarga-alice', 'clinique' => 'Klinik Berlin', 'email' => 'a@klinik.de', 'date' => '2026-12-10T10:00:00Z', 'statut' => 'envoye', 'mode' => 'smtp', 'phase' => 'p1']],
-            'reponses.json' => [['id' => 'r1', 'envoiId' => 'e1', 'date' => '2026-12-15T10:00:00Z', 'categorie' => 'Entretien proposé', 'resume' => 'x', 'extrait' => 'x']],
+            'reponses.json' => [['id' => 'r1', 'envoiId' => 'e1', 'date' => '2026-12-15T10:00:00Z', 'categorie' => 'Entretien proposé', 'resume' => 'x', 'extrait' => 'x', 'texte' => 'Wir laden Sie am 12.01.2027 um 10:00 Uhr zu einem Vorstellungsgespräch ein. Bitte bestätigen Sie den Termin.', 'objet' => 'AW: Ihre Bewerbung', 'expediteur' => 'a@klinik.de', 'saisieManuelle' => false]],
             'phases.json' => [['id' => 'p1', 'nom' => 'Phase de décembre', 'statut' => 'terminee', 'candidats' => [['id' => 'mbarga-alice', 'nom' => 'MBARGA Alice']]]],
             'phase-courante.json' => null,
         ];

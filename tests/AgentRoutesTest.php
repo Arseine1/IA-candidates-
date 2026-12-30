@@ -91,7 +91,7 @@ final class AgentRoutesTest extends TestCase
         foreach ([['GET', '/agent/reglages'], ['PUT', '/agent/reglages'], ['POST', '/agent/modeles']] as [$m, $u]) $this->assertSame(403, $this->a->appel('anna', $m, $u, $m === 'GET' ? null : [])[0]);
         $r = $this->a->appel('admin', 'GET', '/agent/reglages')[1];
         $this->assertSame([true, false], array_column($r['modeles'], 'outils'));
-        $this->assertCount(11, $r['outils']);
+        $this->assertCount(16, $r['outils']);
         $this->assertSame(400, $this->a->appel('admin', 'PUT', '/agent/reglages', ['modele' => 'sans-outils:1b'])[0]);
         $this->assertSame(400, $this->a->appel('admin', 'PUT', '/agent/reglages', ['modele' => 'absent'])[0]);
         $this->assertSame(200, $this->a->appel('admin', 'PUT', '/agent/reglages', ['modele' => 'llama3.1:8b', 'desactives' => ['rediger_lettre', 'inconnu']])[0]);

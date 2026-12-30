@@ -97,6 +97,7 @@ function traiterMessage(array $m): array
         'date' => $m['date'] ?? gmdate('Y-m-d\TH:i:s.v\Z'),
         'expediteur' => $expediteur, 'objet' => $m['subject'] ?: '(sans objet)',
         'extrait' => mb_substr(trim(preg_replace('/\s+/', ' ', (string)($m['texte'] ?? ''))), 0, 300),
+        'texte' => mb_substr(trim((string)($m['texte'] ?? '')), 0, 8000), // en entier : l'assistant s'en sert pour préparer une réponse
         'categorie' => $c['categorie'], 'resume' => $c['resume'], 'saisieManuelle' => false, 'messageId' => $m['messageId'] ?? null,
     ];
     $reponses[] = $reponse;

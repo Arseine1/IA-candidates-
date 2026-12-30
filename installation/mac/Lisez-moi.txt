@@ -17,10 +17,15 @@ ACTIVER L'IA
 - Candidats > MBARGA Alice > Formulaires : ajoutez une signature (une photo suffit), puis
   Assistant : « Remplis le Visum Antrag pour Mbarga ».
 - Modèles de documents : ajoutez un de vos vrais formulaires PDF.
+- Assistant, carte « À faire » : cliquez sur « Répondre » à côté d'une clinique et complétez la phrase
+  (« confirme l'entretien et remercie »). Relisez l'e-mail, puis « Envoyer » : il est rangé, pas envoyé.
+- Assistant : « Traduis en allemand : » suivi de votre texte ; « Fais le bilan du mois ».
+- Candidats > MBARGA Alice > Visa : cochez les pièces et saisissez la fin de validité du passeport.
 
 CE QUE FAIT CETTE VERSION
 - Les candidats et les cliniques sont inventés. Rien n'est lu ni écrit dans votre base en ligne.
-- Aucun e-mail ne part : ils sont rangés dans le dossier « emails-non-envoyes » (voir plus bas).
+- Aucun e-mail ne part : ils sont rangés dans « application/data/emails-non-envoyes »
+  (dossier des données, voir plus bas) et s'ouvrent avec Mail.
 - Les boîtes mail ne sont pas lues.
 - Google Drive ne sert que si vous le connectez vous-même.
 

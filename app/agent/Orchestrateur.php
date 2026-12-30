@@ -30,6 +30,9 @@ final class Orchestrateur
             if (in_array($t['etat'], ['en_attente', 'en_cours'], true)) { $t['etat'] = 'en_cours'; $t['erreur'] = null; }
         });
         if ($t['etat'] !== 'en_cours') return;
+        Contexte::$demande = $t['demande'];
+        Contexte::$auteur = $t['utilisateur'];
+        Contexte::$arret = fn() => $this->memoire->arretDemande($id);
         try {
             while ($t !== null) {
                 if ($this->memoire->arretDemande($id)) throw new ArretDemande();

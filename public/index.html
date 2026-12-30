@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css?v=24">
   <link rel="stylesheet" href="assistant.css?v=1">
   <link rel="stylesheet" href="documents.css?v=1">
+  <link rel="stylesheet" href="bureau.css?v=1">
 </head>
 <body>
   <div id="chargement-initial" class="chargement-initial">
@@ -332,11 +333,12 @@
         <div class="carte as-fil">
           <div id="as-messages" class="as-messages" aria-live="polite"></div>
           <form id="as-form" class="as-saisie">
-            <textarea id="as-texte" rows="2" maxlength="4000" aria-label="Votre demande" placeholder="Que manque-t-il au dossier de… ?"></textarea>
+            <textarea id="as-texte" rows="2" maxlength="12200" aria-label="Votre demande" placeholder="Que manque-t-il au dossier de… ?"></textarea>
             <button type="submit" class="principal" id="as-envoyer">Envoyer</button>
           </form>
         </div>
         <aside class="as-cote">
+          <div class="carte"><h3>À faire</h3><div id="as-afaire"></div></div>
           <div class="carte"><h3>Tâche en cours</h3><div id="as-tache"></div></div>
           <div class="carte"><h3>Historique des opérations</h3><div id="as-journal"></div></div>
         </aside>
@@ -381,6 +383,7 @@
       </div>
       <div id="reglages-formulaire"></div>
       <section id="reglages-assistant" class="carte bloc-reglage"></section>
+      <section id="reglages-bureau" class="carte bloc-reglage"></section>
       <section id="reglages-drive" class="carte bloc-reglage"></section>
       <div class="barre-actions">
         <span id="reglages-etat" class="aide" style="margin-right:auto"></span>
@@ -390,8 +393,9 @@
     </section>
   </main>
   </div>
-  <script src="app.js?v=50"></script>
+  <script src="app.js?v=51"></script>
   <script src="documents.js?v=1"></script>
-  <script src="assistant.js?v=2"></script>
+  <script src="bureau.js?v=1"></script>
+  <script src="assistant.js?v=3"></script>
 </body>
 </html>

@@ -15,12 +15,16 @@ if ($chemin === '/api/pull') {
 file_put_contents(getenv('JOURNAL_OLLAMA'), json_encode($d, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
 $dernier = end($d['messages']);
 if ($dernier['role'] === 'tool') return $dire(['message' => ['content' => 'Voici le résultat.'], 'done' => true]);
+$systeme = $d['messages'][0]['content'];
+if (str_contains($systeme, 'Tu es traducteur')) return $dire(['message' => ['content' => $dernier['content']], 'done' => true]); // renvoie le texte tel quel
+if (str_contains($systeme, 'Tu écris en allemand')) return $dire(['message' => ['content' => "Sehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Nachricht."], 'done' => true]);
 $t = mb_strtolower($dernier['content']);
 if (str_contains($t, 'lent')) sleep(8);
 if (str_contains($t, 'panne')) { http_response_code(500); return $dire(['error' => 'mémoire insuffisante']); }
 $nom = preg_match('/(mbarga|talompa|ngono marie-claire|ngono marie|ngono|essomba)/', $t, $m) ? $m[1] : '';
 if (preg_match('/remplis « (.+?) »/u', $t, $m)) return $dire(['message' => ['content' => '', 'tool_calls' => [['function' => ['name' => 'preparer_document', 'arguments' => ['candidat' => $nom, 'modele' => $m[1]]]]]], 'done' => true]);
 $outil = match (true) {
+    str_contains($t, 'bilan') => 'faire_bilan', str_contains($t, 'dois-je faire') => 'lister_taches', str_contains($t, 'visa') => 'verifier_visa', str_contains($t, 'e-mail') => 'preparer_courriel',
     str_contains($t, 'drive') => 'rechercher_documents_drive',
     str_contains($t, 'lettre') => 'rediger_lettre', str_contains($t, 'manque') => 'verifier_dossier', str_contains($t, 'incomplets') => 'controler_tous_les_dossiers',
     str_contains($t, 'historique') => 'consulter_historique', str_contains($t, 'liste') => 'rechercher_candidat', $nom !== '' => 'consulter_candidat', default => null,

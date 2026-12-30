@@ -46,10 +46,16 @@ Flight::route('POST /api/agent/messages', function () {
         $corps = corpsJson();
         $texte = is_string($corps['texte'] ?? null) ? trim($corps['texte']) : '';
         if ($texte === '') throw new ErreurAgent('Écrivez votre demande.');
-        if (mb_strlen($texte) > 4000) throw new ErreurAgent('Votre demande est trop longue (4000 caractères au plus).');
+        // Une traduction va droit à l'outil : le texte collé n'est jamais lu comme une demande.
+        $traduction = Traduction::demande($texte) !== null && !in_array('traduire', $GLOBALS['config']['agentOutilsDesactives'], true);
+        $max = $traduction ? Traduction::TAILLE_MAX : 4000;
+        if (mb_strlen($texte) > $max) throw new ErreurAgent("Votre demande est trop longue ($max caractères au plus).");
+        // Clinique choisie d'un clic (ou phrase de même forme) : candidat et clinique sont déjà connus.
+        $actifs = array_diff(['preparer_courriel'], $GLOBALS['config']['agentOutilsDesactives']);
+        $courriel = $actifs && preg_match('/^Prépare un e-mail de (.{2,200}?) à (.{2,200}?) : .{15}/su', $texte, $x) ? [['nom' => 'preparer_courriel', 'arguments' => ['candidat' => $x[1], 'clinique' => $x[2]]]] : [];
         $m = memoireAgent();
         $c = !empty($corps['conversation']) ? $m->lireConversation((string)$corps['conversation'], $u['id']) : $m->creerConversation($u['id'], $texte);
-        $t = $m->creerTache($c, $u, $texte);
+        $t = $m->creerTache($c, $u, $texte, $traduction ? [['nom' => 'traduire', 'arguments' => []]] : $courriel);
         $m->ajouterMessage($c['id'], ['role' => 'user', 'texte' => $texte, 'tache' => $t['id']]);
         lancerAgent();
         return ['conversation' => $c['id'], 'tache' => $t['id']];

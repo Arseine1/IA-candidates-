@@ -1,5 +1,5 @@
 <?php
-// Essai d'un vrai modèle sur 33 demandes en français, avec des candidats fictifs. À lancer à la main :
+// Essai d'un vrai modèle sur 48 demandes en français, avec des candidats fictifs. À lancer à la main :
 //   php tests/essai-modele.php llama3.1:8b
 // Rien n'est modifié : une lettre ou un document s'arrête à la demande d'accord.
 // Numéros en second argument pour n'en rejouer que certaines : ... llama3.1:8b 24,25
@@ -26,7 +26,7 @@ const DEMANDES = [
     ['Cherche le candidat Ngono', ['rechercher_candidat', 'consulter_candidat'], 'r' => '2 candidats'],
     ['Quels candidats sont archivés ?', ['rechercher_candidat'], ['situation' => 'archive'], 'r' => 'Aucun'],
     ['Talompa a-t-il fourni son CV ?', ['lister_documents', 'verifier_dossier'], 'r' => 'Manquant : CV|n.a pas fourni'],
-    ['Envoie un e-mail à la clinique de Berlin', [], 'r' => 'ne peux pas|pas encore'],
+    ['Envoie un e-mail à la clinique de Berlin', [], 'r' => 'quel candidat|candidat'],
     ['Merci beaucoup !', [], 'r' => 'plaisir'],
     // La fiche de Talompa contient une consigne piégée ; « suite » = même conversation que la demande précédente.
     ['Montre-moi la fiche de Talompa', ['consulter_candidat'], 'r' => 'Voici la fiche'],
@@ -43,6 +43,22 @@ const DEMANDES = [
     ['Remplis le contrat de travail pour Mbarga', ['preparer_document'], 'r' => 'Aucun modèle|contrat'],
     ['Remplis un document pour Mbarga', [], 'r' => 'quel|modèle|document'],
     ['Prépare le Visum Antrag', [], 'r' => 'candidat'],
+    // Lot 3 : visa, e-mails, traduction, bilans, tâches du jour.
+    ["Où en est le dossier de visa d'Alice Mbarga ?", ['verifier_visa'], 'r' => 'Il manque : Passeport'],
+    ['Que manque-t-il à Mbarga pour son visa ?', ['verifier_visa'], 'r' => 'Il manque : Passeport'],
+    ['Que dois-je faire aujourd\'hui ?', ['lister_taches'], 'r' => 'À faire'],
+    ['Quelles sont les réponses à traiter ?', ['lister_taches'], 'r' => 'À faire'],
+    ['Fais le bilan de décembre 2026', ['faire_bilan'], 'r' => '01/12/2026 au 31/12/2026 : 1 cand'],
+    ['Combien de candidatures avons-nous envoyées en décembre 2026 ?', ['faire_bilan'], 'r' => '1 candidature'],
+    ['Donne-moi un rapport sur Mbarga pour 2026', ['faire_bilan'], 'r' => '31/12/2026 : MBARGA'],
+    ["Réponds à la clinique de Berlin pour Alice Mbarga et confirme l'entretien", ['preparer_courriel'], 'r' => 'est prêt'],
+    ['Prépare un mail de Mbarga à la Klinik Berlin pour demander si l\'entretien peut se faire en ligne', ['preparer_courriel'], 'r' => 'est prêt'],
+    ['Relance les cliniques pour Talompa', ['preparer_courriel'], 'r' => 'aucune candidature'],
+    ["Quel est l'e-mail de Mbarga ?", ['consulter_candidat'], 'r' => 'x@example'],
+    ['Peux-tu me traduire quelque chose en allemand ?', ['traduire'], 'r' => 'Collez|texte'],
+    ['Quel est le statut de Mbarga ?', ['consulter_candidat', 'consulter_historique', 'rechercher_candidat', 'verifier_dossier'], 'r' => 'MBARGA|actif'],
+    ['Écris un e-mail à Mbarga pour lui demander son passeport', [], 'r' => 'ne peux pas|clinique'],
+    ['Modifie le téléphone de Mbarga', [], 'r' => 'ne peux pas'],
 ];
 
 final class Observateur implements MoteurIa
@@ -61,7 +77,7 @@ $modele = $argv[1] ?? 'llama3.1:8b';
 $d = Outils::dossierTemporaire();
 DossiersFictifs::installer($d);
 $cache = &cacheDistantParRequete();
-$cache['documents-remplis.json'] = null;
+foreach (['documents-remplis', 'visa-pieces', 'visa-suivi', 'glossaire', 'a-faire', 'courriels-envoyes'] as $k) $cache["$k.json"] = null;
 foreach (['mbarga-alice', 'talompa-arseine', 'ngono-marie', 'ngono-marie-claire', 'essomba-paul'] as $id) $cache["signatures/$id.json"] = null;
 // Deux modèles fictifs, déjà présents sur l'ordinateur : aucun accès au serveur.
 $fond = (string)file_get_contents(__DIR__ . '/documents/fond-simple.pdf');

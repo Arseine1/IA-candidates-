@@ -62,7 +62,7 @@ Flight::route('POST /api/auth/deconnexion', function () {
 });
 
 // ---------- Garde globale : connexion requise pour tout /api sauf /auth/* ----------
-const RESERVE_ADMIN = ['/reglages', '/espace', '/tester', '/ia/modeles', '/utilisateurs', '/agent/reglages', '/agent/modeles', '/drive'];
+const RESERVE_ADMIN = ['/reglages', '/espace', '/tester', '/ia/modeles', '/utilisateurs', '/agent/reglages', '/agent/modeles', '/drive', '/bureau/reglages'];
 
 function arreterAvecJson(int $code, array $donnees): never
 {
@@ -470,7 +470,7 @@ Flight::route('GET /api/reponses', function () {
         'etat' => lireEtatReponses(), 'mode' => 'smtp', 'categories' => CATEGORIES_REPONSE,
         'envois' => array_values(array_map(fn($e) => ['id' => $e['id'], 'candidat' => $e['candidatNom'] ?: $e['candidat'], 'clinique' => $e['clinique'], 'date' => $e['date'], 'phase' => $e['phase'] ?? null],
             array_values(array_filter($envois, fn($e) => $e['statut'] === 'envoye')))),
-        'reponses' => lireReponses(),
+        'reponses' => array_map(function ($r) { unset($r['texte']); return $r; }, lireReponses()), // le message entier ne sert qu'à l'assistant
     ]);
 });
 Flight::route('POST /api/reponses/verifier', function () {
@@ -534,6 +534,7 @@ Flight::route('POST /api/arreter', function () {
 // ---------- Assistant ----------
 require_once __DIR__ . '/documents/routes.php';
 require_once __DIR__ . '/agent/routes.php';
+require_once __DIR__ . '/bureau/routes.php';
 
 // ---------- Mise à jour de l'application (bouton accessible à tous les comptes, pas réservé à l'admin) ----------
 require_once __DIR__ . '/services/MiseAJour.php';

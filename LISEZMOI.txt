@@ -84,3 +84,18 @@ un serveur extérieur (sauf si vous connectez Google Drive, comme avant).
      l'organisme qui reçoit le document l'accepte.
    - Mettez à jour tous les ordinateurs en même temps : une ancienne version afficherait des erreurs de
      synchronisation pour les documents de « demande de visa ».
+
+8. VISA, E-MAILS, TRADUCTION ET BILANS (par l'assistant)
+   - À faire : à l'ouverture de l'assistant, une carte liste les réponses de cliniques à traiter, les
+     documents manquants et les pièces de visa bientôt périmées. « Fait » retire la ligne pour tout le monde.
+   - E-mails : « Réponds à la clinique de Berlin pour DUPONT Marie et confirme l'entretien ». L'assistant
+     écrit en allemand et montre la version française. Le texte se corrige. Rien ne part avant « Envoyer »
+     puis une confirmation. Seulement vers une clinique à qui le candidat a déjà écrit.
+   - Traduction : écrivez « Traduis en allemand : » puis collez le texte (12000 caractères au plus).
+     L'application signale les nombres, dates et termes du glossaire qui ne correspondent pas. L'IA peut se
+     tromper : relisez. Ce n'est jamais une traduction assermentée.
+   - Bilans : « Fais le bilan de décembre », « bilan de cette semaine », « du 1/12 au 15/12 ». Les chiffres
+     viennent des envois et réponses enregistrés, pas de l'IA. Un PDF est proposé.
+   - Visa : fiche du candidat, onglet « Visa ». Cochez les pièces et saisissez les dates de fin (l'application
+     ne les lit pas sur le document). Cochez « Dossier de visa en cours » pour être prévenu.
+   - Réglages > Visa et traduction (administrateur) : liste des pièces, à vérifier auprès du consulat, et glossaire.

@@ -2,7 +2,7 @@
 // Page « Assistant » : conversations, suivi des tâches, accords et réglages. Utilise les outils de app.js ($, esc, api, confirmer...).
 (() => {
   const ACTIFS = ['en_attente', 'en_cours', 'a_valider'];
-  const EXEMPLES = ['Quels dossiers sont incomplets ?', 'Montre-moi la liste des candidats', 'Quels documents peux-tu remplir ?', 'Que sais-tu faire ?'];
+  const EXEMPLES = ['Quels dossiers sont incomplets ?', 'Montre-moi la liste des candidats', 'Quels documents peux-tu remplir ?', 'Que dois-je faire aujourd\'hui ?', 'Fais le bilan du mois', 'Que sais-tu faire ?'];
   let courante = localStorage.getItem('assistant-conversation') || '';
   let etat = null; // conversation affichée, telle que renvoyée par le serveur
   let minuteur = null;
@@ -16,9 +16,11 @@
   // $actif : dernier message, sans tâche en cours (formulaire encore utilisable) ; pour un document : accord demandé.
   function bloc(b, actif) {
     if (b.type === 'saisie') return actif ? `<div class="as-bloc-saisie" data-modele="${esc(b.modele)}">${Documents.saisie(b.champs, b.candidat, b.candidatNom, 'Continuer')}</div>` : '';
-    if (b.type === 'liens') return `<div class="as-liens">${b.liens.filter((l) => l.adresse.startsWith('/api/documents/') || Documents.lienDrive(l.adresse)).map((l) => `<a href="${esc(l.adresse)}" target="_blank" rel="noopener">${esc(l.texte)}</a>`).join('')}</div>`;
+    if (b.type === 'traduction') return Bureau.traduction(b);
+    if (b.type === 'courriel') return `<div data-courriel="${esc(b.id)}"></div>`;
+    if (b.type === 'liens') return `<div class="as-liens">${b.liens.filter((l) => l.adresse.startsWith('/api/documents/') || l.adresse.startsWith('/api/bureau/') || Documents.lienDrive(l.adresse)).map((l) => `<a href="${esc(l.adresse)}" target="_blank" rel="noopener">${esc(l.texte)}</a>`).join('')}</div>`;
     if (b.type === 'document') return `<div class="as-bloc"><div class="as-bloc-titre"><span>${esc(b.titre)}</span></div>${actif ? `${Documents.valeurs(b.liste, b.alertes)}<div class="doc-pages doc-apercu" data-apercu="${esc(b.brouillon)}"></div>` : `<details class="as-valeurs"><summary>Informations écrites dans le document</summary>${Documents.valeurs(b.liste, b.alertes)}</details>`}</div>`;
-    if (b.type === 'choix') return `<div class="as-choix">${b.options.map((o) => `<button type="button" class="secondaire" data-dire="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    if (b.type === 'choix') return `<div class="as-choix">${b.options.map((o, i) => `<button type="button" class="secondaire" data-dire="${esc(o)}">${esc(b.libelles?.[i] || o)}</button>`).join('')}</div>`;
     const corps = b.type === 'fiche'
       ? `<table><tbody>${b.champs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`
       : `<table><thead><tr>${b.colonnes.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.lignes.map((l) => `<tr>${l.map((v) => `<td class="${v === 'Manquant' ? 'as-manque' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -33,11 +35,12 @@
     if (t?.accord) html += `<div class="as-accord"><p>${esc(t.accord.texte)}</p><div class="boutons"><button type="button" class="principal" data-accord="autoriser">Autoriser</button>${t.blocs.some((b) => b.type === 'document') ? '<button type="button" id="as-corriger">Corriger</button>' : ''}<button type="button" data-accord="refuser">Refuser</button></div><div id="as-correction"></div></div>`;
     else if (t && ACTIFS.includes(t.etat)) html += `<div class="as-attente"><span class="rond"></span><span>${esc(t.info || 'En attente…')}</span></div>`;
     else if (t?.etat === 'echouee') html += `<div class="erreur-boite">${esc(t.erreur)}<div class="boutons" style="margin-top:10px"><button type="button" class="secondaire" id="as-reessayer">Réessayer</button></div></div>`;
-    if (!html) html = `<div class="as-accueil"><p>Je consulte les dossiers des candidats, je vous dis ce qui manque et je remplis vos documents PDF.</p><div class="as-choix">${EXEMPLES.map((x) => `<button type="button" class="secondaire" data-dire="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+    if (!html) html = `<div class="as-accueil"><p>Je consulte les dossiers des candidats, je vous dis ce qui manque, je remplis vos documents PDF, je prépare vos e-mails aux cliniques et je traduis. Pour traduire, écrivez « Traduis en allemand : » puis collez le texte.</p><div class="as-choix">${EXEMPLES.map((x) => `<button type="button" class="secondaire" data-dire="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
     if (html !== rendu) {
       const zone = $('#as-messages');
       const enBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight < 80;
       zone.innerHTML = rendu = html;
+      $$('[data-courriel]', zone).forEach((x) => Bureau.courriel(x, x.dataset.courriel, envoyer).then(() => { if (enBas) allerALaFin(zone); }));
       $$('[data-apercu]', zone).forEach((x) => Documents.apercu(x, `/api/documents/brouillons/${x.dataset.apercu}/pdf`).then(() => t?.accord && allerALaFin(zone)));
       if (enBas || t?.accord) allerALaFin(zone);
     }
@@ -124,8 +127,9 @@
 
   // Informations complétées ou corrigées : elles vont au service des documents, sans passer par l'IA.
   $('#as-messages').addEventListener('submit', (e) => {
-    e.preventDefault();
     const f = e.target;
+    if (!f.matches('.doc-saisie')) return; // e-mail : traité par bureau.js
+    e.preventDefault();
     const t = etat.tache;
     const corrige = t?.accord && f.closest('#as-correction');
     const doc = corrige ? t.blocs.find((b) => b.type === 'document') : null;
@@ -155,7 +159,9 @@
       ouvrir(b.dataset.supprimer === courante ? '' : courante).catch(echec);
     }
   });
-  vues.assistant = async () => { await chargerListe(); await ouvrir(courante); await chargerJournal(); };
+  vues.assistant = async () => { await chargerListe(); await ouvrir(courante); chargerAFaire(); await chargerJournal(); };
+  const chargerAFaire = () => Bureau.aFaire($('#as-afaire'), envoyer, (x) => { const z = $('#as-texte'); z.value = x; z.focus(); z.setSelectionRange(x.length, x.length); });
+  document.addEventListener('a-faire', () => { chargerAFaire(); chargerJournal().catch(() => {}); });
 
   // ---------- Réglages > Assistant ----------
   let suivi = null;

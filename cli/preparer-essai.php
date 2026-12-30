@@ -10,7 +10,8 @@ require_once __DIR__ . '/../app/documents/Enregistrement.php';
 
 if (!essaiLocal()) { fwrite(STDERR, "Refusé : réservé à la version d'essai.\n"); exit(1); }
 $temoin = $config['dossierData'] . '/essai.json';
-if (is_file($temoin)) exit(0);
+$etape = is_file($temoin) ? (json_decode((string)file_get_contents($temoin), true)['etape'] ?? 1) : 0;
+if ($etape >= 2) exit(0);
 
 function pdfFictif(string $titre, array $lignes, ?callable $dessin = null): string
 {
@@ -26,6 +27,7 @@ function pdfFictif(string $titre, array $lignes, ?callable $dessin = null): stri
     return $p->Output('', 'S');
 }
 
+if ($etape < 1) {
 $fiche = fn(array $x) => $x + ['nationalite' => 'Camerounaise', 'niveauLangue' => 'B2', 'telephone' => '+237 600 00 00 00', 'motivation' => "J'aime prendre soin des personnes âgées et je veux apprendre le métier d'infirmière en Allemagne.", 'experiences' => 'Stage de six mois dans un centre de santé : soins de base, aide aux repas et à la toilette.'];
 $candidats = [
     ['MBARGA', 'Alice', $fiche(['sexe' => 'Féminin', 'naissance' => '01/05/2002', 'adresse' => 'Rue 1.234, Akwa, Douala, Cameroun', 'email' => 'alice.mbarga@example.org']), ['cv', 'bac', 'traduction', 'langue', 'passeport']],
@@ -58,4 +60,21 @@ if (!ModelesDocuments::lister(true)) {
     $zones[] = $zone(count($champs), 70, 20, ['nom' => 'Unterschrift', 'type' => 'signature', 'source' => 'signature']);
     ModelesDocuments::creer('Visum Antrag', 'visa', $fond, $zones, ['nom' => 'essai']);
 }
-file_put_contents($temoin, json_encode(['prepareLe' => gmdate('c')]));
+file_put_contents($temoin, json_encode(['prepareLe' => gmdate('c'), 'etape' => 1]));
+}
+
+// Étape 2 : candidatures, réponses de cliniques et dossier de visa fictifs, pour essayer les e-mails, les bilans et la liste « À faire ».
+require_once __DIR__ . '/../app/agent/amorce.php';
+if (!lireEnvois() && trouverCandidat('mbarga-alice')) {
+    $envois = $reponses = [];
+    $jour = fn(int $n) => gmdate('Y-m-d\\TH:i:s.v\\Z', time() - $n * 86400);
+    foreach (lireCliniques()['cliniques'] as $i => $k) $envois[] = ['id' => "essai-envoi-$i", 'candidat' => 'mbarga-alice', 'candidatNom' => 'MBARGA Alice', 'clinique' => $k['nom'], 'email' => $k['email'], 'date' => $jour(12), 'messageId' => "<essai-$i@example.org>", 'mode' => 'smtp', 'statut' => 'envoye', 'erreur' => null, 'phase' => null];
+    $rdv = date('d.m.Y', time() + 14 * 86400);
+    $textes = [['Entretien proposé', 'Einladung zum Vorstellungsgespräch', 'La clinique propose un entretien en ligne.', "Sehr geehrte Frau Mbarga,\n\nvielen Dank für Ihre Bewerbung. Wir laden Sie am $rdv um 10:00 Uhr deutscher Zeit zu einem Online-Vorstellungsgespräch ein. Bitte bestätigen Sie uns den Termin bis Ende der Woche.\n\nMit freundlichen Grüßen\nPersonalabteilung"],
+        ['Demande de documents', 'Ihre Bewerbung: fehlende Unterlagen', 'La clinique demande le certificat de langue et le passeport.', "Guten Tag Frau Mbarga,\n\nfür die weitere Bearbeitung Ihrer Bewerbung benötigen wir noch Ihr Sprachzertifikat und eine Kopie Ihres Reisepasses. Bitte senden Sie uns die Unterlagen per E-Mail.\n\nMit freundlichen Grüßen\nPflegedirektion"]];
+    foreach ($textes as $i => [$categorie, $objet, $resume, $texte]) if (isset($envois[$i])) $reponses[] = ['id' => "essai-reponse-$i", 'envoiId' => "essai-envoi-$i", 'date' => $jour(2 + $i), 'expediteur' => $envois[$i]['email'], 'objet' => $objet, 'extrait' => mb_substr($texte, 0, 300), 'texte' => $texte, 'categorie' => $categorie, 'resume' => $resume, 'saisieManuelle' => false, 'messageId' => "<essai-reponse-$i@example.org>"];
+    sauverEnvois($envois);
+    sauverReponses($reponses);
+    Visa::enregistrerSuivi('mbarga-alice', true, ['passeport' => ['etat' => '', 'fin' => date('Y-m-d', time() + 100 * 86400)], 'contrat' => ['etat' => 'present'], 'photos' => ['etat' => 'present']]);
+}
+file_put_contents($temoin, json_encode(['prepareLe' => gmdate('c'), 'etape' => 2]));

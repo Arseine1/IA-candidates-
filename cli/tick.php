@@ -34,6 +34,7 @@ try {
 try {
     require_once __DIR__ . '/../app/documents/Enregistrement.php';
     Brouillons::purger();
+    Courriels::purger();
     Enregistrement::reprendreCopies();
 } catch (Throwable $e) { /* même règle : retenté au prochain passage */ }
 

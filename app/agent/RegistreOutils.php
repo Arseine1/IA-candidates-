@@ -16,6 +16,15 @@ final class Resultat
     ) {}
 }
 
+// La demande en cours, telle que l'utilisateur l'a écrite : certains outils la lisent directement
+// plutôt que d'en recevoir une copie faite par le modèle, qui pourrait la déformer.
+final class Contexte
+{
+    public static string $demande = '';
+    public static string $auteur = '';
+    public static ?Closure $arret = null; // vrai si l'utilisateur a demandé l'arrêt
+}
+
 class ErreurParametres extends RuntimeException {}
 
 final class Outil
