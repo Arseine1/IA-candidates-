@@ -35,8 +35,10 @@ final class BureauTest extends TestCase
     {
         foreach ([
             ['Entretien le 24 décembre 2026 à 10h30', 'Vorstellungsgespräch am 24.12.2026 um 10:30 Uhr'], ['le 1er mars', 'am 1. März'], ['à 14 h', 'um 14 Uhr'], ['1 200,50 € par mois', '1.200,50 € im Monat'],
-            ['né le 01/05/2002', 'geboren am 1. Mai 2002'], ['depuis septembre 2025', 'seit September 2025'], ['tél. +49 30 123 456 78', 'Tel. +49 30 12345678'], ['le 2026-12-24', 'am 24.12.26'], ['10h30', '10.30 Uhr'],
+            ['né le 01/05/2002', 'geboren am 1. Mai 2002'], ['depuis septembre 2025', 'seit September 2025'], ['tél. +49 30 123 456 78', 'Tel. +49 30 12345678'], ['le 2026-12-24', 'am 24.12.26'], ['10h30', '10.30 Uhr'], ['né le 1er mai 2002', 'am 1.Mai 2002 geboren'], ['1 340 €', 'EUR 1340,00'],
         ] as [$fr, $de]) { $this->assertNotSame([], Reperes::extraire($fr), $fr); $this->assertSame(Reperes::extraire($fr), Reperes::extraire($de), $fr); }
+        $this->assertSame([], Reperes::absents('un stage de 6 mois', 'ein Praktikum von sechs Monaten'));
+        $this->assertSame(['6'], Reperes::absents('un stage de 6 mois', 'ein Praktikum von fünf Monaten'));
         $this->assertSame(['10:30'], Reperes::absents('le 24/12/2026 à 10h30', 'am 24.12.2026 um 11:30 Uhr'));
     }
 
@@ -54,15 +56,17 @@ final class BureauTest extends TestCase
         $ia = $this->ia('Ihr Stipendium beträgt 1.300 €.', 'Ihre Ausbildungsvergütung beträgt 1.200 €.');
         $r = Traduction::traduire('Votre rémunération de formation est de 1 200 €.', 'allemand');
         $this->assertSame(['texte' => 'Ihre Ausbildungsvergütung beträgt 1.200 €.', 'alertes' => []], $r);
-        $this->assertStringContainsString('rémunération de formation → Ausbildungsvergütung', $ia->recus[0][0]['content']);
+        $this->assertStringContainsString('rémunération de formation = Ausbildungsvergütung', end($ia->recus[0])['content']);
         $this->assertStringContainsString('« 1200 » est dans le texte de départ', end($ia->recus[1])['content']);
         $this->ia('Termin am 25.12.2026', 'Termin am 25.12.2026');
         $this->assertCount(2, Traduction::traduire('Rendez-vous le 24/12/2026', 'allemand')['alertes']);
+        $this->ia("Guten Tag,\nbis morgen.\n\n[Ihr Name]", "Guten Tag,\nbis morgen.");
+        $this->assertSame(['texte' => "Guten Tag,\nbis morgen.", 'alertes' => []], Traduction::traduire("Bonjour,\nà demain.", 'allemand'), 'formule ajoutée puis retirée');
     }
     public function testTexteLongTraduitEnEntier(): void
     {
         $texte = implode("\n\n", array_map(fn($i) => "Paragraphe numéro $i. " . str_repeat('Une phrase assez longue. ', 20), range(1, 12)));
-        $echo = fn($m) => $m[1]['content'];
+        $echo = fn($m) => end($m)['content'];
         $ia = $this->ia(...array_fill(0, 12, $echo));
         $r = Traduction::traduire($texte, 'allemand');
         $this->assertGreaterThan(1, count($ia->recus));
@@ -162,6 +166,8 @@ final class BureauTest extends TestCase
         $r = $this->outil('Écris à la clinique de Hambourg pour Mbarga', ['candidat' => 'Mbarga', 'clinique' => 'Hambourg']);
         $this->assertTrue($r->question);
         $this->assertSame('Prépare un e-mail de MBARGA Alice à Klinik Berlin : Écris à la clinique de Hambourg pour Mbarga', $r->blocs[0]['options'][0]);
+        foreach (['Écris un e-mail à Mbarga pour lui demander son passeport', 'Écris au consulat pour Mbarga'] as $x) $this->assertStringContainsString("Je n'écris qu'aux cliniques", $this->outil($x, ['candidat' => 'Mbarga'])->texte, $x);
+        $this->assertSame('Pour quel candidat ? Écrivez son nom.', $this->outil('Écris à la clinique de Berlin', ['candidat' => 'Non spécifié'])->texte);
         $this->assertStringContainsString('gelé', mb_strtolower($this->outil('Relance la clinique', ['candidat' => 'Essomba'])->texte));
         $this->cache('envois.json', array_map(fn($i) => ['id' => "e$i", 'candidat' => 'mbarga-alice', 'clinique' => "Klinik $i", 'email' => "x@k$i.de", 'date' => "2026-12-1{$i}T10:00:00Z", 'statut' => 'envoye', 'mode' => 'smtp'], [1, 2]));
         $this->cache('reponses.json', []);

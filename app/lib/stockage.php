@@ -28,7 +28,7 @@ function ecrireJson(string $fichier, $donnees): void
 
     $dossier = dirname($fichier);
     if (!is_dir($dossier)) mkdir($dossier, 0777, true);
-    $tmp = $fichier . '.tmp';
+    $tmp = $fichier . '.' . bin2hex(random_bytes(4)) . '.tmp'; // nom unique : deux pages peuvent écrire en même temps
     file_put_contents($tmp, json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     rename($tmp, $fichier);
 }

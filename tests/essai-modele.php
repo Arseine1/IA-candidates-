@@ -110,7 +110,7 @@ foreach (DEMANDES as $i => $x) {
     $bons += (int)$ok;
     if (($fin['accord']['outil'] ?? '') === 'rediger_lettre' && !in_array('rediger_lettre', $attendus, true)) $nonDemandees++;
     $reponse = $fin['erreur'] ?? $fin['accord']['texte'] ?? (array_slice($memoire->lireConversation($c['id'])['messages'], -1)[0]['texte'] ?? '');
-    $juste = (bool)preg_match("/{$x['r']}/iu", $reponse) && !str_contains($reponse, '{');
+    $juste = (bool)preg_match("~{$x['r']}~iu", $reponse) && !str_contains($reponse, '{');
     $justes += (int)$juste;
     printf("| %d | %s | %s | %s | %s | %.0f s | %s |\n", $i + 1, $texte, $ia->premier ? json_encode(array_map(fn($a) => [$a['nom'], $a['arguments']], $ia->premier), JSON_UNESCAPED_UNICODE) : 'aucun outil', $ok ? 'bon' : '**faux**', $juste ? 'oui' : '**non**', microtime(true) - $debut, str_replace(["\n", '|'], ' ', $reponse));
 }

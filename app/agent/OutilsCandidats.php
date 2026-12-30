@@ -47,6 +47,8 @@ final class OutilsCandidats
     // Un seul candidat, ou un Resultat qui pose la question. On ne choisit jamais à la place de l'utilisateur.
     public static function un(string $texte, string $phrase = '%s'): array|Resultat
     {
+        // Le modèle remplit parfois le nom par une formule quand l'utilisateur ne l'a pas donné.
+        if (preg_match('/^(?:non |pas )?(?:specifie|precise|indique|inconnu|candidat|un candidat|le candidat|(?:le )?nom du candidat|\?)e?$/', sansAccents(trim($texte)))) return new Resultat('Pour quel candidat ? Écrivez son nom.', question: true);
         $liste = listerCandidats();
         $t = self::chercher($texte, $liste);
         if (count($t) === 1) return $t[0];

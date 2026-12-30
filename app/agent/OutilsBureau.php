@@ -44,8 +44,9 @@ final class OutilsBureau
         $court = mb_substr($demande, 0, 1500);
         $c = OutilsCandidats::un($a['candidat'], 'Prépare un e-mail de %s à une clinique : ' . str_replace('%', '%%', $court));
         if ($c instanceof Resultat) return $c;
-        if (in_array($c['situation'], ['gele', 'archive'], true)) return new Resultat("{$c['nom']} est " . mb_strtolower($c['situationLibelle']) . ' : réactivez d\'abord ce candidat.', candidat: self::ref($c), question: true);
         $l = Courriels::echanges($c);
+        if (!self::pourUneClinique($demande, $c, $l) && !isset($a['clinique'])) return new Resultat("Je n'écris qu'aux cliniques déjà contactées, pas au candidat ni au consulat. Précisez la clinique, ou écrivez vous-même à {$c['nom']}.", candidat: self::ref($c), question: true);
+        if (in_array($c['situation'], ['gele', 'archive'], true)) return new Resultat("{$c['nom']} est " . mb_strtolower($c['situationLibelle']) . ' : réactivez d\'abord ce candidat.', candidat: self::ref($c), question: true);
         if (!$l) return new Resultat("{$c['nom']} n'a encore envoyé aucune candidature : je ne peux écrire qu'à une clinique déjà contactée.", candidat: self::ref($c), question: true);
         $mots = array_filter(preg_split('/[^\p{L}\p{N}]+/u', sansAccents($a['clinique'] ?? '')), fn($m) => mb_strlen($m) > 2 && !in_array($m, ['clinique', 'une', 'les', 'des', 'hopital', 'der', 'die', 'das'], true));
         $trouves = $mots ? array_values(array_filter($l, fn($x) => !array_filter($mots, fn($m) => !str_contains(sansAccents($x['envoi']['clinique'] . ' ' . $x['envoi']['email']), $m)))) : [];
@@ -59,6 +60,17 @@ final class OutilsBureau
         if (mb_strlen($demande) < 15 || preg_match('/:\s*$/u', $demande)) return new Resultat('Que doit dire cet e-mail ? Par exemple : « confirme l\'entretien et remercie la clinique ».', candidat: self::ref($c), question: true);
         $b = Courriels::preparer($c, $trouves[0], $demande, Contexte::$auteur);
         return new Resultat("L'e-mail de {$c['nom']} à {$b['clinique']} est prêt. Relisez-le : il ne part que si vous cliquez sur « Envoyer ».", [['type' => 'courriel', 'id' => $b['id']]], self::ref($c));
+    }
+
+    // « Écris à Mbarga pour lui demander son passeport » s'adresse au candidat : rien ne doit partir vers une clinique.
+    private static function pourUneClinique(string $demande, array $c, array $echanges): bool
+    {
+        $t = sansAccents($demande);
+        if (preg_match('/cliniqu|klinik|hopita|krankenhaus|etablissement|maison de retraite|employeur/', $t)) return true;
+        foreach ($echanges as $x) foreach (preg_split('/[^\p{L}\p{N}]+/u', sansAccents($x['envoi']['clinique'])) as $m) if (mb_strlen($m) > 3 && str_contains($t, $m)) return true;
+        if (preg_match('/consulat|ambassade/', $t)) return false;
+        $noms = implode('|', array_map(fn($m) => preg_quote($m, '/'), array_filter(preg_split('/[^\p{L}]+/u', sansAccents($c['nom'])))));
+        return !preg_match("/(?:\\ba|\\bau candidat|\\ba la candidate)\\s+(?:$noms)\\b/u", $t);
     }
 
     private static function bilan(array $a): Resultat
