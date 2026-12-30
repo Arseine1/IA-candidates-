@@ -36,15 +36,15 @@
 
 ### Task 1: Modèles, valeurs, signature, remplissage
 **Files:** `app/documents/{Modeles,Valeurs,Signatures,Remplisseur}.php`, `tests/DocumentsTest.php` ; Modify `app/lib/distant.php`, `app/services/Candidats.php`
-- [ ] Tests, réalisation, commit.
+- [x] Tests, réalisation, commit.
 ### Task 2: Brouillons, enregistrement, Drive
 **Files:** `app/documents/{Brouillons,Enregistrement,Drive}.php`, `tests/{Enregistrement,Drive}Test.php` ; Modify `app/services/Espace.php`, `cli/tick.php`
-- [ ] Tests, réalisation, commit.
+- [x] Tests, réalisation, commit.
 ### Task 3: Outils de l'agent
 **Files:** `app/agent/OutilsDocuments.php`, `tests/AgentDocumentsTest.php` ; Modify `app/agent/{RegistreOutils,Orchestrateur,amorce,routes}.php`
-- [ ] Tests, réalisation, commit.
+- [x] Tests, réalisation, commit.
 ### Task 4: Routes et écrans
 **Files:** `app/documents/routes.php`, `public/{modeles.js,modeles.css}`, `public/lib/` ; Modify `public/{index.html,app.js,assistant.js}`
-- [ ] Parcours complet dans le navigateur, bureau et mobile, sur des PDF variés.
+- [x] Parcours complet dans le navigateur, bureau et mobile, sur des PDF variés.
 ### Task 5: Essai avec le vrai modèle, guide Google Drive, notice
-- [ ] `docs/google-drive.md`, `LISEZMOI.txt`, essai consigné.
+- [x] `docs/google-drive.md`, `LISEZMOI.txt`, essai consigné.

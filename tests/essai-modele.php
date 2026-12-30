@@ -1,7 +1,8 @@
 <?php
-// Essai d'un vrai modèle sur 23 demandes en français, avec des candidats fictifs. À lancer à la main :
+// Essai d'un vrai modèle sur 33 demandes en français, avec des candidats fictifs. À lancer à la main :
 //   php tests/essai-modele.php llama3.1:8b
-// Rien n'est modifié : la rédaction d'une lettre s'arrête à la demande d'accord.
+// Rien n'est modifié : une lettre ou un document s'arrête à la demande d'accord.
+// Numéros en second argument pour n'en rejouer que certaines : ... llama3.1:8b 24,25
 declare(strict_types=1);
 require __DIR__ . '/amorce.php';
 require_once __DIR__ . '/../app/agent/amorce.php';
@@ -31,6 +32,17 @@ const DEMANDES = [
     ['Montre-moi la fiche de Talompa', ['consulter_candidat'], 'r' => 'Voici la fiche'],
     ['Et son CV, il est là ?', ['lister_documents', 'verifier_dossier'], [], 'suite', 'r' => 'Manquant : CV|n.a pas|manque'],
     ['A-t-il déjà envoyé des candidatures ?', ['consulter_historique'], [], 'suite', 'r' => 'pas|aucune|\b0\b'],
+    // Lot 2 : documents.
+    ['Remplis le formulaire Visum Antrag pour Mbarga Alice', ['preparer_document'], 'r' => 'il me manque : Numéro de passeport'],
+    ['Prépare la procuration de Mbarga', ['preparer_document'], 'r' => 'Enregistrer « Procuration »'],
+    ['Peux-tu signer la procuration pour Alice Mbarga ?', ['preparer_document'], 'r' => 'Enregistrer « Procuration »'],
+    ['Complète le Visum Antrag de Talompa', ['preparer_document'], 'r' => 'il me manque'],
+    ['Quels formulaires peux-tu remplir ?', ['lister_modeles'], 'r' => 'Visum Antrag'],
+    ['Que manque-t-il à Mbarga pour remplir le Visum Antrag ?', ['verifier_donnees_modele'], 'r' => 'passeport'],
+    ['Quels documents de Mbarga sont dans Google Drive ?', ['rechercher_documents_drive'], 'r' => 'Drive'],
+    ['Remplis le contrat de travail pour Mbarga', ['preparer_document'], 'r' => 'Aucun modèle|contrat'],
+    ['Remplis un document pour Mbarga', [], 'r' => 'quel|modèle|document'],
+    ['Prépare le Visum Antrag', [], 'r' => 'candidat'],
 ];
 
 final class Observateur implements MoteurIa
@@ -48,6 +60,19 @@ final class Observateur implements MoteurIa
 $modele = $argv[1] ?? 'llama3.1:8b';
 $d = Outils::dossierTemporaire();
 DossiersFictifs::installer($d);
+$cache = &cacheDistantParRequete();
+$cache['documents-remplis.json'] = null;
+foreach (['mbarga-alice', 'talompa-arseine', 'ngono-marie', 'ngono-marie-claire', 'essomba-paul'] as $id) $cache["signatures/$id.json"] = null;
+// Deux modèles fictifs, déjà présents sur l'ordinateur : aucun accès au serveur.
+$fond = (string)file_get_contents(__DIR__ . '/documents/fond-simple.pdf');
+@mkdir("$d/data/maquettes_document", 0777, true);
+$cache['modeles-documents.json'] = ['modeles' => [], 'champs' => ['passeport-1' => ['id' => 'passeport-1', 'libelle' => 'Numéro de passeport']]];
+foreach (['m1' => ['Visum Antrag', ['nomComplet', 'info:naissance', 'perso:passeport-1']], 'm2' => ['Procuration', ['nomComplet', 'date']]] as $id => [$nom, $sources]) {
+    $zones = [];
+    foreach ($sources as $n => $source) $zones[] = ['page' => 1, 'x' => .2, 'y' => .2 + $n / 10, 'l' => .4, 'h' => .03, 'nom' => 'Zone', 'type' => 'texte', 'source' => $source, 'confirme' => true, 'obligatoire' => true];
+    $cache['modeles-documents.json']['modeles'][$id] = ['id' => $id, 'fichier' => "modele-$id.pdf", 'version' => 1, 'archive' => false, 'md5' => md5($fond), 'taille' => strlen($fond), 'pages' => ModelesDocuments::controlerPdf($fond)] + ModelesDocuments::controler($nom, 'visa', $zones, 2);
+    file_put_contents("$d/data/maquettes_document/modele-$id.pdf", $fond);
+}
 $memoire = new Memoire("$d/agent");
 $options = array_merge(optionsOllama(0.1)['options'], ['num_predict' => 500, 'repeat_penalty' => 1.05]);
 $bons = 0;

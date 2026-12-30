@@ -55,7 +55,7 @@ un serveur extérieur (sauf si vous connectez Google Drive, comme avant).
 5. BIBLIOTHÈQUES UTILISÉES (installées via Composer)
    mikecao/flight (routage), smalot/pdfparser + phpoffice/phpword (lecture CV/BAC),
    tecnickcom/tcpdf (génération des lettres PDF), phpmailer/phpmailer (envoi SMTP),
-   phpoffice/phpspreadsheet (Excel), extension native PHP "imap" (lecture des réponses).
+   setasign/fpdi (remplissage des formulaires PDF), phpoffice/phpspreadsheet (Excel), extension native PHP "imap" (lecture des réponses).
 
 6. ASSISTANT (menu « Assistant »)
    Posez une question en français : « Que manque-t-il au dossier de DUPONT Marie ? », « Quels dossiers
@@ -67,3 +67,20 @@ un serveur extérieur (sauf si vous connectez Google Drive, comme avant).
    - Pendant la rédaction d'une lettre, l'assistant attend son tour.
    - Réglages > Assistant (administrateur) : choisir ou télécharger un modèle, couper un outil.
    - Les conversations et l'historique des opérations restent sur cet ordinateur (dossier data/agent/).
+
+7. FORMULAIRES PDF (menu « Modèles de documents »)
+   a. Ajoutez votre PDF (20 Mo au plus). L'application repère les champs et propose leur contenu :
+      confirmez chaque proposition. Sur un PDF sans champs, tracez vous-même les zones.
+      « Tester » montre le résultat avec un candidat inventé.
+   b. Sur la fiche du candidat, onglet « Formulaires » : ajoutez sa signature (photo ou image), une seule
+      fois, avec son accord.
+   c. Demandez à l'assistant : « Remplis Visum Antrag pour DUPONT Marie ». Ou, sans IA, bouton
+      « Préparer » dans l'onglet « Formulaires ». S'il manque une information, elle vous est demandée.
+   d. Vérifiez l'aperçu, puis autorisez. Le PDF est rangé dans le dossier du candidat, et copié dans
+      Google Drive s'il est connecté (voir docs/google-drive.md). Un document existant n'est jamais écrasé.
+   - Refusés : PDF protégés, abîmés, ou à l'ancien format Adobe XFA (« Imprimer » puis « Enregistrer au
+     format PDF » donne en général un fichier accepté).
+   - La signature ajoutée est une image, pas une signature électronique certifiée : vérifiez que
+     l'organisme qui reçoit le document l'accepte.
+   - Mettez à jour tous les ordinateurs en même temps : une ancienne version afficherait des erreurs de
+     synchronisation pour les documents de « demande de visa ».
