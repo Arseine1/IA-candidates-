@@ -56,3 +56,14 @@ un serveur extérieur (sauf si vous connectez Google Drive, comme avant).
    mikecao/flight (routage), smalot/pdfparser + phpoffice/phpword (lecture CV/BAC),
    tecnickcom/tcpdf (génération des lettres PDF), phpmailer/phpmailer (envoi SMTP),
    phpoffice/phpspreadsheet (Excel), extension native PHP "imap" (lecture des réponses).
+
+6. ASSISTANT (menu « Assistant »)
+   Posez une question en français : « Que manque-t-il au dossier de DUPONT Marie ? », « Quels dossiers
+   sont incomplets ? », « Montre-moi la fiche de... », « Rédige la lettre de... ».
+   - L'IA est celle de cet ordinateur (Ollama), la même que pour les lettres. Aucune IA en ligne.
+   - Rien n'est modifié sans votre accord : l'assistant décrit l'action, vous cliquez sur Autoriser ou Refuser.
+   - Les tableaux et les fiches viennent directement de l'application. Les phrases, elles, sont écrites
+     par l'IA : en cas de doute, fiez-vous au tableau.
+   - Pendant la rédaction d'une lettre, l'assistant attend son tour.
+   - Réglages > Assistant (administrateur) : choisir ou télécharger un modèle, couper un outil.
+   - Les conversations et l'historique des opérations restent sur cet ordinateur (dossier data/agent/).

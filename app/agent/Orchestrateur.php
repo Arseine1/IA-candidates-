@@ -42,6 +42,7 @@ final class Orchestrateur
                 ? $e->getMessage() : "Une erreur imprévue s'est produite.";
             error_log("Assistant, tâche $id : $e");
             $this->memoire->modifierTache($id, function (&$t) use ($message) { $t['etat'] = 'echouee'; $t['info'] = ''; $t['erreur'] = $message; $t['fin'] = Memoire::maintenant(); });
+            $this->memoire->effacerArret($id); // sinon « Réessayer » s'arrêterait aussitôt
         }
     }
 

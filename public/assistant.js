@@ -33,10 +33,17 @@
       const zone = $('#as-messages');
       const enBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight < 80;
       zone.innerHTML = rendu = html;
-      if (enBas || t?.accord) zone.scrollTop = zone.scrollHeight;
+      if (enBas || t?.accord) allerALaFin(zone);
     }
     dessinerTache(t);
     $('#as-envoyer').disabled = !!t && ACTIFS.includes(t.etat);
+  }
+
+  // Montre la fin du fil, sans dépasser la dernière question : un long tableau ne cache pas le début de la réponse.
+  function allerALaFin(zone) {
+    const question = $$('.as-msg.user', zone).pop();
+    const accord = $('.as-accord', zone);
+    zone.scrollTop = question && !accord ? question.offsetTop - 18 : zone.scrollHeight;
   }
 
   const LIBELLES = { ok: 'Fait', en_cours: 'En cours', attente: 'À faire', arrete: 'Non fait', refuse: 'Refusé' };
@@ -92,7 +99,7 @@
     choisir(id);
     rendu = '';
     await Promise.all([rafraichir(), chargerListe()]);
-    $('#as-messages').scrollTop = $('#as-messages').scrollHeight;
+    allerALaFin($('#as-messages'));
   }
   async function envoyer(texte) {
     texte = texte.trim();

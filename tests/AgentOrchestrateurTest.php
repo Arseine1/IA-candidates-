@@ -218,6 +218,14 @@ final class AgentOrchestrateurTest extends TestCase
         $this->assertSame('arretee', $this->m->lireTache($id)['etat']);
         $this->assertFalse($this->m->arretDemande($id));
     }
+    public function testReessayerApresUnArretTropTardif(): void
+    {
+        $id = $this->demande();
+        $this->orchestrateur([function () use ($id) { $this->m->demanderArret($id); throw new ErreurOllama('panne'); }])->traiter($id);
+        $this->m->modifierTache($id, function (&$t) { $t['etat'] = 'en_attente'; });
+        $this->orchestrateur(['fini'])->traiter($id);
+        $this->assertSame('terminee', $this->m->lireTache($id)['etat']);
+    }
     public function testAttendLaFinDUneLettre(): void
     {
         $n = 0;
